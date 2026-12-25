@@ -4,7 +4,7 @@ local roblox = require("@lune/roblox")
 local luau = require("@lune/luau")
 
 local Loader = {}
-local game = roblox.deserializePlace(fs.readFile("dist/RoY_MG_M7.rbxlx"))
+local game = roblox.deserializePlace(fs.readFile("dist/RoY_MG_M7_1.rbxlx"))
 Loader.game = game
 
 pcall(function()

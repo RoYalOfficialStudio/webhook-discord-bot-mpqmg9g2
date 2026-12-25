@@ -140,7 +140,7 @@ local function manticore(b, boss)
 	for i = 0, 11 do
 		local a = i / 12 * math.pi * 2
 		local long = if i % 2 == 0 then 1 else 0.78
-		b:add("head", "Wedge", 0.4, 0.95 * long, 0.42, math.sin(a) * 0.82, 0.1 + math.cos(a) * 0.82, 0.28, if i % 2 == 0 then "8F58DC" else "6A3FB4", "SmoothPlastic", 0, 0, -math.deg(a))
+		b:add("head", "Wedge", 0.4, 0.95 * long, 0.42, math.sin(a) * 0.82, 0.1 + math.cos(a) * 0.82, 0.28, if b.variant == "shadow" then (if i % 2 == 0 then "8F58DC" else "6A3FB4") elseif i % 2 == 0 then p.belly else p.deep, "SmoothPlastic", 0, 0, -math.deg(a))
 	end
 	b:add("head", "Ball", 1.26, 1.18, 1.1, 0, 0.1, 0, p.skin)
 	b:add("head", "Ball", 0.72, 0.54, 0.62, 0, -0.14, -0.56, p.belly)

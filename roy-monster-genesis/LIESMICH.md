@@ -21,7 +21,7 @@ Die Vorschau nutzt dieselben Spielregeln wie das Roblox-Projekt. Die Grafik zeic
 
 ## In Roblox öffnen (Windows oder Mac nötig)
 
-1. Roblox Studio installieren und `RoY_MG_M7.rbxlx` öffnen.
+1. Roblox Studio installieren und `RoY_MG_M7_1.rbxlx` öffnen.
 2. Auf Play drücken. In Studio wird bewusst nur für die Sitzung gespeichert.
 3. Die Liste „Studio“ in `docs/Testprotokoll.md` abarbeiten.
 

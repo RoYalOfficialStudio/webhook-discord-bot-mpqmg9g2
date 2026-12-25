@@ -241,9 +241,10 @@ function thumb(o) {
   for (let y = 0; y < 256; y++) for (let i = 0; i < 256; i++) { const a = ((255 - y) * 256 + i) * 4, b = (y * 256 + i) * 4; im.data[b] = enc(buf[a]); im.data[b + 1] = enc(buf[a + 1]); im.data[b + 2] = enc(buf[a + 2]); im.data[b + 3] = buf[a + 3]; }
   x.putImageData(im, 0, 0); return (thumbs[key] = c.toDataURL());
 }
-let page=0;
+let page=0, furthestSeen=-1;
 const pageMax=Math.ceil(Catalog.eggOrder.length/3)-1;
 function openMenu(id, arg) {
+  const furthest=Catalog.eggOrder.findLastIndex((e)=>view.eggs[e].open); if(furthest!==furthestSeen){furthestSeen=furthest;page=Math.floor(furthest/3);}
   const eggs=Catalog.eggOrder.slice(page*3,page*3+3);
   const pager=`<div class="pager">${[-5,-1,0,1,5].map(i=>i===0?`<b>Eier ${page*3+1} – ${page*3+eggs.length} / 100</b>`:`<button class="alt" data-turn="${i}" ${page+i<0||page+i>pageMax?"disabled":""}>${i===1?"›":i===-1?"‹":i>0?"+5":"−5"}</button>`).join("")}</div>`;
   const p = view.profile, scroll = menu === id && P.firstElementChild ? P.firstElementChild.scrollTop : 0;

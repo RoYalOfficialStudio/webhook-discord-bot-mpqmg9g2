@@ -80,7 +80,19 @@ end
 local menus = {}
 local Shop=require(Shared.Shop)
 local Market=game:GetService("MarketplaceService")
-local page=1
+local page, furthestSeen = 1, 0
+-- Springt beim ersten Öffnen und nach jeder Freischaltung zum weitesten offenen Ei.
+local function jumpToFurthest()
+	local furthest = 1
+	for i, egg in ipairs(Catalog.eggOrder) do
+		if Hud.view.eggs[egg].open then
+			furthest = i
+		end
+	end
+	if furthest ~= furthestSeen then
+		furthestSeen, page = furthest, math.ceil(furthest / 3)
+	end
+end
 local function pager(c,id)
  local r=row(c,1)
  local function turn(label,by)
@@ -317,6 +329,7 @@ function Hud.open(id, arg)
 		local old = panel:FindFirstChildWhichIsA("ScrollingFrame")
 		scroll = old and old.CanvasPosition
 	end
+	jumpToFurthest()
 	Hud.menu, Hud.arg = id, arg
 	local c = card(widths[id])
 	menus[id](c, arg)

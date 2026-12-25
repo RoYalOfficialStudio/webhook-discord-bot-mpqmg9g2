@@ -438,6 +438,12 @@ end)
 test("100 Eier: alle 500 Funde, 200 Rezepte, Freischaltungen, Migration und Laden",function()
  local p=assert(P.load({schemaVersion=2,gold=10,forms={},winsByEgg={glut=0}}))
  eq(#Catalog.eggOrder,100)
+ local bosses={}
+ for _,id in Catalog.eggOrder do
+  local e=Catalog.eggs[id]
+  assert(not bosses[e.boss],e.boss.." doppelt") bosses[e.boss]=true
+  if string.sub(e.boss,-6)=="drache" then eq(e.bossGoal,"den "..e.boss.."n") end
+ end
  local seen={}
  for i,egg in ipairs(Catalog.eggOrder) do
   assert(P.isEggUnlocked(p,egg))

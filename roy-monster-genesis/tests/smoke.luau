@@ -59,11 +59,11 @@ return function(test, eq, Loader)
 	local Prompts = { PromptTriggered = signal() }
 	local fake = { Players = Players, RunService = Run, UserInputService = Input, ProximityPromptService = Prompts, GuiService = {}, HttpService = { GenerateGUID = function() return "test" end },
 		DataStoreService = {}, Lighting = real:GetService("Lighting"), Workspace = real:GetService("Workspace") }
-	local mockOwned, prompts = false,0
+	local mockOwned, prompts, slowCache = false,0,0
  local completed=signal()
  fake.MarketplaceService={
   PromptGamePassPurchaseFinished=completed,
-  UserOwnsGamePassAsync=function(_,id,pass) return id==1 and pass==9876 and mockOwned end,
+  UserOwnsGamePassAsync=function(_,id,pass) if mockOwned and slowCache>0 then slowCache-=1 return false end return id==1 and pass==9876 and mockOwned end,
   GetProductInfoAsync=function(_,pass,infoType)
    assert(pass==9876 and infoType==roblox.Enum.InfoType.GamePass)
    return {IsForSale=true,PriceInRobux=37}
@@ -86,6 +86,7 @@ return function(test, eq, Loader)
 	-- frische Module mit den Attrappen
 	Loader.reset()
 	local Shop=G(shared.Shop)
+	local Catalog = G(shared.Catalog)
  Shop.items.jade.passId=9876 -- ausschließlich in der Attrappe, nie im Place
  local GameService = G(server.GameService)
 	local service
@@ -148,7 +149,8 @@ return function(test, eq, Loader)
   completed.fire(player,9876,false)
   completed.fire(player,9876,true)
   assert(not pl.verified or not pl.verified.jade)
-  mockOwned=true
+  assert(has("noch nicht bestätigt"),"Hinweis nach unbestätigtem Kauf fehlt")
+  mockOwned,slowCache=true,4 -- Roblox bestätigt erst bei der fünften Abfrage
   completed.fire(player,123,true)
   assert(not pl.verified or not pl.verified.jade)
   completed.fire(player,9876,true)
@@ -206,6 +208,12 @@ return function(test, eq, Loader)
 		p.winsByEgg.glut, p.winsByEgg.frost, p.coresByEgg.frost, p.gold = 3, 3, 3, 500
 		p.forms.frost_a = { level = 1, shards = 0 }
 		press("Optionen") press("Aus") press("Schließen")
+		-- Menü springt nach einer Freischaltung zum weitesten offenen Ei
+		for i = 3, 49 do p.winsByEgg[Catalog.eggOrder[i]] = 3 end
+		service:sendProfile(service.players[player])
+		press("Eier") assert(has("Stern-Ei"), "Seite von Ei 50 fehlt") press("Schließen")
+		for i = 3, 49 do p.winsByEgg[Catalog.eggOrder[i]] = 0 end
+		service:sendProfile(service.players[player])
 		press("Schmiede") press("Schmieden")
 		eq(p.knownRecipes["frost:wings"], true) press("Schließen")
 		press("Sammlung")

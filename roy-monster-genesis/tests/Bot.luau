@@ -56,7 +56,7 @@ function Bot.step(service, pid, plan, dt, mods)
 			end
 		end
 		if best ~= nil then
-			goalX, goalZ, stop = best.x, best.z, best.radius + 6
+			goalX, goalZ, stop = best.x, best.z, best.radius + (plan.reach or 6)
 			targetId = best.id
 			if bestD - best.radius <= Config.player.attackRange and sim.t >= p.attackAt then
 				service:handle(pid, { k = "Attack", target = targetId, dx = best.x - p.x, dz = best.z - p.z })

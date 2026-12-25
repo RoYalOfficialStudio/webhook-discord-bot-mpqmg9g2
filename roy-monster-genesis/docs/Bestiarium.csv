@@ -6,14 +6,14 @@
 5;ei005;Sturm-Ei;Himmelspass;Sturmwolf;Orkanfeder;Sturmblitz;Sturmwächter;Sturmzahn;Sturmkrone
 6;ei006;Achat-Ei;Steinlabyrinth;Achatmantikor;Achatsegler;Achatblitz;Achatwächter;Achatzahn;Achatkrone
 7;ei007;Nebel-Ei;Schleiertal;Nebeldrache;Nebelsegler;Nebelblitz;Nebelwächter;Nebelzahn;Nebelkrone
-8;ei008;Perle-Ei;Versunkene Stadt;Perlewolf;Perlesegler;Perleblitz;Perlewächter;Perlezahn;Perlekrone
-9;ei009;Koralle-Ei;Seegrotte;Korallemantikor;Korallesegler;Koralleblitz;Korallewächter;Korallezahn;Korallekrone
-10;ei010;Düne-Ei;Wandernde Wüste;Dünedrache;Dünesegler;Düneblitz;Dünewächter;Dünezahn;Dünekrone
+8;ei008;Perlen-Ei;Versunkene Stadt;Perlenwolf;Perlensegler;Perlenblitz;Perlenwächter;Perlenzahn;Perlenkrone
+9;ei009;Korallen-Ei;Seegrotte;Korallenmantikor;Korallensegler;Korallenblitz;Korallenwächter;Korallenzahn;Korallenkrone
+10;ei010;Dünen-Ei;Wandernde Wüste;Dünendrache;Dünensegler;Dünenblitz;Dünenwächter;Dünenzahn;Dünenkrone
 11;ei011;Glas-Ei;Glasarkaden;Glaswolf;Glassegler;Glasblitz;Glaswächter;Glaszahn;Glaskrone
 12;ei012;Regen-Ei;Wolkenbruch;Regenmantikor;Regensegler;Regenblitz;Regenwächter;Regenzahn;Regenkrone
 13;ei013;Bernstein-Ei;Harztempel;Bernsteindrache;Bernsteinsegler;Bernsteinblitz;Bernsteinwächter;Bernsteinzahn;Bernsteinkrone
 14;ei014;Schilf-Ei;Froschteich;Schilfwolf;Schilfsegler;Schilfblitz;Schilfwächter;Schilfzahn;Schilfkrone
-15;ei015;Nacht-Ei;Eulenwald;Nachtmantikor;Nachtsegler;Nachtblitz;Nachtwächter;Nachtzahn;Nachtkrone
+15;ei015;Nacht-Ei;Eulenwald;Eulenmantikor;Nachtsegler;Nachtblitz;Nachtwächter;Nachtzahn;Nachtkrone
 16;ei016;Pilz-Ei;Sporenkammer;Pilzdrache;Pilzsegler;Pilzblitz;Pilzwächter;Pilzzahn;Pilzkrone
 17;ei017;Granit-Ei;Steinbruch;Granitwolf;Granitsegler;Granitblitz;Granitwächter;Granitzahn;Granitkrone
 18;ei018;Lotus-Ei;Tempelsee;Lotusmantikor;Lotussegler;Lotusblitz;Lotuswächter;Lotuszahn;Lotuskrone
@@ -22,13 +22,13 @@
 21;ei021;Lava-Ei;Feuerstrom;Lavamantikor;Lavasegler;Lavablitz;Lavawächter;Lavazahn;Lavakrone
 22;ei022;Efeu-Ei;Rankentor;Efeudrache;Efeusegler;Efeublitz;Efeuwächter;Efeuzahn;Efeukrone
 23;ei023;Flut-Ei;Gezeitenbecken;Flutwolf;Flutsegler;Flutblitz;Flutwächter;Flutzahn;Flutkrone
-24;ei024;Zeder-Ei;Wipfeldorf;Zedermantikor;Zedersegler;Zederblitz;Zederwächter;Zederzahn;Zederkrone
+24;ei024;Zedern-Ei;Wipfeldorf;Zedernmantikor;Zedernsegler;Zedernblitz;Zedernwächter;Zedernzahn;Zedernkrone
 25;ei025;Wind-Ei;Sturmgrat;Winddrache;Windsegler;Windblitz;Windwächter;Windzahn;Windkrone
 26;ei026;Kupfer-Ei;Schmelzwerk;Kupferwolf;Kupfersegler;Kupferblitz;Kupferwächter;Kupferzahn;Kupferkrone
 27;ei027;Salbei-Ei;Heilergarten;Salbeimantikor;Salbeisegler;Salbeiblitz;Salbeiwächter;Salbeizahn;Salbeikrone
 28;ei028;Riff-Ei;Atoll;Riffdrache;Riffsegler;Riffblitz;Riffwächter;Riffzahn;Riffkrone
 29;ei029;Zimt-Ei;Gewürzmarkt;Zimtwolf;Zimtsegler;Zimtblitz;Zimtwächter;Zimtzahn;Zimtkrone
-30;ei030;Komet-Ei;Einschlagtal;Kometmantikor;Kometsegler;Kometblitz;Kometwächter;Kometzahn;Kometkrone
+30;ei030;Kometen-Ei;Einschlagtal;Kometenmantikor;Kometensegler;Kometenblitz;Kometenwächter;Kometenzahn;Kometenkrone
 31;ei031;Rubin-Ei;Roter Dom;Rubindrache;Rubinsegler;Rubinblitz;Rubinwächter;Rubinzahn;Rubinkrone
 32;ei032;Dorn-Ei;Dornenwall;Dornwolf;Dornsegler;Dornblitz;Dornwächter;Dornzahn;Dornkrone
 33;ei033;Spiegel-Ei;Spiegelmeer;Spiegelmantikor;Spiegelsegler;Spiegelblitz;Spiegelwächter;Spiegelzahn;Spiegelkrone
@@ -36,11 +36,11 @@
 35;ei035;Klee-Ei;Glückshain;Kleewolf;Kleesegler;Kleeblitz;Kleewächter;Kleezahn;Kleekrone
 36;ei036;Basalt-Ei;Klippenpfad;Basaltmantikor;Basaltsegler;Basaltblitz;Basaltwächter;Basaltzahn;Basaltkrone
 37;ei037;Silber-Ei;Mondmine;Silberdrache;Silbersegler;Silberblitz;Silberwächter;Silberzahn;Silberkrone
-38;ei038;Flamme-Ei;Schlackenberg;Flammewolf;Flammesegler;Flammeblitz;Flammewächter;Flammezahn;Flammekrone
+38;ei038;Flammen-Ei;Schlackenberg;Flammenwolf;Flammensegler;Flammenblitz;Flammenwächter;Flammenzahn;Flammenkrone
 39;ei039;Honig-Ei;Wabennest;Honigmantikor;Honigsegler;Honigblitz;Honigwächter;Honigzahn;Honigkrone
 40;ei040;Mond-Ei;Sichelbrücke;Monddrache;Mondsegler;Mondblitz;Mondwächter;Mondzahn;Mondkrone
-41;ei041;Asche-Ei;Grauer Hof;Aschewolf;Aschesegler;Ascheblitz;Aschewächter;Aschezahn;Aschekrone
-42;ei042;Birke-Ei;Weiße Lichtung;Birkemantikor;Birkesegler;Birkeblitz;Birkewächter;Birkezahn;Birkekrone
+41;ei041;Aschen-Ei;Grauer Hof;Aschenwolf;Aschensegler;Aschenblitz;Aschenwächter;Aschenzahn;Aschenkrone
+42;ei042;Birken-Ei;Weiße Lichtung;Birkenmantikor;Birkensegler;Birkenblitz;Birkenwächter;Birkenzahn;Birkenkrone
 43;ei043;Donner-Ei;Gewitterturm;Donnerdrache;Donnersegler;Donnerblitz;Donnerwächter;Donnerzahn;Donnerkrone
 44;ei044;Rosen-Ei;Rosengarten;Rosenwolf;Rosensegler;Rosenblitz;Rosenwächter;Rosenzahn;Rosenkrone
 45;ei045;Salz-Ei;Salzpfanne;Salzmantikor;Salzsegler;Salzblitz;Salzwächter;Salzzahn;Salzkrone
@@ -50,7 +50,7 @@
 49;ei049;Schiefer-Ei;Schwarzer Grat;Schieferdrache;Schiefersegler;Schieferblitz;Schieferwächter;Schieferzahn;Schieferkrone
 50;ei050;Stern-Ei;Sternwarte;Sternwolf;Sternsegler;Sternblitz;Sternwächter;Sternzahn;Sternkrone
 51;ei051;Krater-Ei;Kesselgrund;Kratermantikor;Kratersegler;Kraterblitz;Kraterwächter;Kraterzahn;Kraterkrone
-52;ei052;Orchidee-Ei;Nebelgarten;Orchideedrache;Orchideesegler;Orchideeblitz;Orchideewächter;Orchideezahn;Orchideekrone
+52;ei052;Orchideen-Ei;Nebelgarten;Orchideendrache;Orchideensegler;Orchideenblitz;Orchideenwächter;Orchideenzahn;Orchideenkrone
 53;ei053;Polarlicht-Ei;Nordhimmel;Polarlichtwolf;Polarlichtsegler;Polarlichtblitz;Polarlichtwächter;Polarlichtzahn;Polarlichtkrone
 54;ei054;Farn-Ei;Urwald;Farnmantikor;Farnsegler;Farnblitz;Farnwächter;Farnzahn;Farnkrone
 55;ei055;Gezeiten-Ei;Strudelhafen;Gezeitendrache;Gezeitensegler;Gezeitenblitz;Gezeitenwächter;Gezeitenzahn;Gezeitenkrone
@@ -60,9 +60,9 @@
 59;ei059;Funken-Ei;Kupferwerk;Funkenwolf;Funkensegler;Funkenblitz;Funkenwächter;Funkenzahn;Funkenkrone
 60;ei060;Sonnen-Ei;Sonnenaltar;Sonnenmantikor;Sonnensegler;Sonnenblitz;Sonnenwächter;Sonnenzahn;Sonnenkrone
 61;ei061;Kürbis-Ei;Erntemond;Kürbisdrache;Kürbissegler;Kürbisblitz;Kürbiswächter;Kürbiszahn;Kürbiskrone
-62;ei062;Rußblüte-Ei;Aschegarten;Rußblütewolf;Rußblütesegler;Rußblüteblitz;Rußblütewächter;Rußblütezahn;Rußblütekrone
+62;ei062;Rußblüten-Ei;Aschegarten;Rußblütenwolf;Rußblütensegler;Rußblütenblitz;Rußblütenwächter;Rußblütenzahn;Rußblütenkrone
 63;ei063;Sandstein-Ei;Windbögen;Sandsteinmantikor;Sandsteinsegler;Sandsteinblitz;Sandsteinwächter;Sandsteinzahn;Sandsteinkrone
-64;ei064;Lagune-Ei;Blaue Bucht;Lagunedrache;Lagunesegler;Laguneblitz;Lagunewächter;Lagunezahn;Lagunekrone
+64;ei064;Lagunen-Ei;Blaue Bucht;Lagunendrache;Lagunensegler;Lagunenblitz;Lagunenwächter;Lagunenzahn;Lagunenkrone
 65;ei065;Zunder-Ei;Zündkammer;Zunderwolf;Zundersegler;Zunderblitz;Zunderwächter;Zunderzahn;Zunderkrone
 66;ei066;Wildnis-Ei;Urdickicht;Wildnismantikor;Wildnissegler;Wildnisblitz;Wildniswächter;Wildniszahn;Wildniskrone
 67;ei067;Kobalt-Ei;Blaue Mine;Kobaltdrache;Kobaltsegler;Kobaltblitz;Kobaltwächter;Kobaltzahn;Kobaltkrone
@@ -85,17 +85,17 @@
 84;ei084;Seegras-Ei;Tangwald;Seegrasmantikor;Seegrassegler;Seegrasblitz;Seegraswächter;Seegraszahn;Seegraskrone
 85;ei085;Polarstern-Ei;Nordpass;Polarsterndrache;Polarsternsegler;Polarsternblitz;Polarsternwächter;Polarsternzahn;Polarsternkrone
 86;ei086;Eisen-Ei;Schmiedehof;Eisenwolf;Eisensegler;Eisenblitz;Eisenwächter;Eisenzahn;Eisenkrone
-87;ei087;Lichtung-Ei;Ewiger Sommer;Lichtungmantikor;Lichtungsegler;Lichtungblitz;Lichtungwächter;Lichtungzahn;Lichtungkrone
+87;ei087;Lichtungs-Ei;Ewiger Sommer;Lichtungsmantikor;Lichtungssegler;Lichtungsblitz;Lichtungswächter;Lichtungszahn;Lichtungskrone
 88;ei088;Glutkern-Ei;Erdkern;Glutkerndrache;Glutkernsegler;Glutkernblitz;Glutkernwächter;Glutkernzahn;Glutkernkrone
-89;ei089;Wintersonne-Ei;Eislicht;Wintersonnewolf;Wintersonnesegler;Wintersonneblitz;Wintersonnewächter;Wintersonnezahn;Wintersonnekrone
-90;ei090;Galaxie-Ei;Nebelspirale;Galaxiemantikor;Galaxiesegler;Galaxieblitz;Galaxiewächter;Galaxiezahn;Galaxiekrone
+89;ei089;Wintersonnen-Ei;Eislicht;Wintersonnenwolf;Wintersonnensegler;Wintersonnenblitz;Wintersonnenwächter;Wintersonnenzahn;Wintersonnenkrone
+90;ei090;Galaxien-Ei;Nebelspirale;Galaxienmantikor;Galaxiensegler;Galaxienblitz;Galaxienwächter;Galaxienzahn;Galaxienkrone
 91;ei091;Finsternis-Ei;Schattenreich;Finsternisdrache;Finsternissegler;Finsternisblitz;Finsterniswächter;Finsterniszahn;Finsterniskrone
 92;ei092;Aurora-Ei;Lichtermeer;Aurorawolf;Aurorasegler;Aurorablitz;Aurorawächter;Aurorazahn;Aurorakrone
 93;ei093;Chronos-Ei;Zeitbruch;Chronosmantikor;Chronossegler;Chronosblitz;Chronoswächter;Chronoszahn;Chronoskrone
-94;ei094;Drachenherz-Ei;Drachenhort;Drachenherzdrache;Drachenherzsegler;Drachenherzblitz;Drachenherzwächter;Drachenherzzahn;Drachenherzkrone
+94;ei094;Drachenherz-Ei;Drachenhort;Hortdrache;Drachenherzsegler;Drachenherzblitz;Drachenherzwächter;Drachenherzzahn;Drachenherzkrone
 95;ei095;Traum-Ei;Schlafende Stadt;Traumwolf;Traumsegler;Traumblitz;Traumwächter;Traumzahn;Traumkrone
-96;ei096;Kaskade-Ei;Wasserfall;Kaskademantikor;Kaskadesegler;Kaskadeblitz;Kaskadewächter;Kaskadezahn;Kaskadekrone
+96;ei096;Kaskaden-Ei;Wasserfall;Kaskadenmantikor;Kaskadensegler;Kaskadenblitz;Kaskadenwächter;Kaskadenzahn;Kaskadenkrone
 97;ei097;Äther-Ei;Zwischenwelt;Ätherdrache;Äthersegler;Ätherblitz;Ätherwächter;Ätherzahn;Ätherkrone
-98;ei098;Leere-Ei;Leerer Thron;Leerewolf;Leeresegler;Leereblitz;Leerewächter;Leerezahn;Leerekrone
+98;ei098;Leeren-Ei;Leerer Thron;Leerenwolf;Leerensegler;Leerenblitz;Leerenwächter;Leerenzahn;Leerenkrone
 99;ei099;Kosmos-Ei;Sternenwiege;Kosmosmantikor;Kosmossegler;Kosmosblitz;Kosmoswächter;Kosmoszahn;Kosmoskrone
 100;ei100;Genesis-Ei;Erstes Nest;Genesisdrache;Genesissegler;Genesisblitz;Genesiswächter;Genesiszahn;Genesiskrone

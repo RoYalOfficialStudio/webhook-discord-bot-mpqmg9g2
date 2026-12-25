@@ -59,28 +59,49 @@ local service = GameService.new({
 
 local Shop=require(Shared.Shop)
 local Market=game:GetService("MarketplaceService")
-local function verify(player,key)
- local pl=service.players[player]
- local item=Shop.items[key]
- if not pl or not item or not item.passId or item.passId<=0 then return end
- for attempt=1,3 do
-  local ok,owned=pcall(function() return Market:UserOwnsGamePassAsync(player.UserId,item.passId) end)
-  if service.players[player]~=pl then return end
-  if ok and owned then
-   pl.verified=pl.verified or {}
-   pl.verified[key]=true
-   if pl.session then service:sendProfile(pl) end
-   return
-  end
-  if ok then return end
-  task.wait(attempt*2)
- end
+-- Nach einem Kauf kann Roblox den Besitz kurz noch verneinen (Zwischenspeicher). Darum dann mehrfach nachfragen.
+-- Der Client kann die Kaufmeldung fälschen, deshalb zählt immer nur die Besitzabfrage.
+local checking = setmetatable({}, { __mode = "k" })
+local function verify(player,key,bought)
+	local pl, item = service.players[player], Shop.items[key]
+	if not pl or not item or not item.passId or item.passId <= 0 or (pl.verified and pl.verified[key]) then
+		return
+	end
+	if bought then
+		checking[pl] = checking[pl] or {}
+		if checking[pl][key] then
+			return
+		end
+		checking[pl][key] = true
+	end
+	for attempt = 1, (if bought then 8 else 3) do
+		local ok, owned = pcall(function() return Market:UserOwnsGamePassAsync(player.UserId, item.passId) end)
+		if service.players[player] ~= pl then
+			return
+		end
+		if ok and owned then
+			pl.verified = pl.verified or {}
+			pl.verified[key] = true
+			if pl.session then service:sendProfile(pl) end
+			break
+		end
+		if ok and not bought then
+			break
+		end
+		task.wait(attempt * 2)
+	end
+	if bought and service.players[player] == pl then
+		checking[pl][key] = nil
+		if not (pl.verified and pl.verified[key]) then
+			state:FireClient(player, { k = "notice", text = "Kauf noch nicht bestätigt. Bitte später neu beitreten." })
+		end
+	end
 end
 for _,key in ipairs(Shop.order) do
  local passId=Shop.items[key].passId
  if passId and passId>0 then
   Market.PromptGamePassPurchaseFinished:Connect(function(player,id,success)
-   if id==passId and success then task.spawn(verify,player,key) end
+   if id==passId and success then task.spawn(verify,player,key,true) end
   end)
  end
 end
