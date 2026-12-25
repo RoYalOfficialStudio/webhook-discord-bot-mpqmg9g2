@@ -652,7 +652,7 @@ end
 local function pack(e: any, t: number): any
 	return {
 		id = e.id, kind = e.kind, x = e.x, z = e.z, dx = e.dx, dz = e.dz, hp = e.hp, maxHp = e.maxHp,
-		act = e.act, p = if (e.actFor or 0) > 0 then math.clamp((t - e.actAt) / e.actFor, 0, 1) else 0, move = e.move,
+		act = e.act, d = e.actFor, p = if (e.actFor or 0) > 0 then math.clamp((t - e.actAt) / e.actFor, 0, 1) else 0, move = e.move,
 	}
 end
 

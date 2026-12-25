@@ -6,17 +6,17 @@ Catalog.eggOrder = { "glut", "frost", "shadow" }
 
 Catalog.eggs = {
 	glut = {
-		id = "glut", name = "Glut-Ei", short = "Glut", place = "Basalthöhlen", boss = "Vulkandrache", minion = "Glutling", core = "Glutkern",
+		id = "glut", name = "Glut-Ei", short = "Glut", place = "Basalthöhlen", boss = "Vulkandrache", minion = "Glutling", minions = "Glutlinge", bossGoal = "den Vulkandrachen", core = "Glutkern",
 		gold = 100, healthFactor = 1, damageFactor = 1, color = "FF8A2B", dark = "3A1A16",
 		mark = "Zwei gebogene Hörner und ein glühender Riss am Brustbein",
 	},
 	frost = {
-		id = "frost", name = "Frost-Ei", short = "Frost", place = "Gefrorene Glockentürme", boss = "Kristallwolf", minion = "Frostglöckchen", core = "Frostkern",
+		id = "frost", name = "Frost-Ei", short = "Frost", place = "Gefrorene Glockentürme", boss = "Kristallwolf", minion = "Frostglöckchen", minions = "Frostglöckchen", bossGoal = "den Kristallwolf", core = "Frostkern",
 		gold = 160, healthFactor = 1.4, damageFactor = 1.15, color = "7FE0FF", dark = "16304A",
 		mark = "Eine Krone aus drei Eiskristallen",
 	},
 	shadow = {
-		id = "shadow", name = "Schatten-Ei", short = "Schatten", place = "Umgekehrter Wald", boss = "Nachtmantikor", minion = "Schattenkauz", core = "Schattenkern",
+		id = "shadow", name = "Schatten-Ei", short = "Schatten", place = "Umgekehrter Wald", boss = "Nachtmantikor", minion = "Schattenkauz", minions = "Schattenkäuze", bossGoal = "den Nachtmantikor", core = "Schattenkern",
 		gold = 240, healthFactor = 1.9, damageFactor = 1.3, color = "C58BFF", dark = "251640",
 		mark = "Ein Mondsichel-Mal und eine leuchtende Schwanzspitze",
 	},

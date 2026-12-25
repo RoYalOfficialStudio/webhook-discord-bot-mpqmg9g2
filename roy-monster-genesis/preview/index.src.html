@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>RoY Monster Genesis</title>
+<meta name="claude:search" content="Spielbare Handyvorschau des Roblox-Spiels RoY Monster Genesis: ein 3D-Action-Spiel, in dem man Eier mit eigenen Dungeons betritt, Bosse besiegt und kleine Begleiter ausbrütet. Low-Poly-Welt mit Drache, Kristallwolf und Mantikor, Steuerung per Touch, Maus oder Tastatur.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+/*FONTS*/
+:root{color-scheme:light;--ink:#2a1b2e;--paper:#fff3df;--paper2:#f6dfbd;--plum:#2b1e38;--ember:#ff7a1e;--gold:#e3b04b;--s:1}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#2b1e38;overscroll-behavior:none}
+body{font:700 calc(15px*var(--s))/1.35 Nunito,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none}
+body.big{--s:1.2}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3,button,.big{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0}
+button{border:0;border-radius:14px;background:var(--ember);color:#2a1408;font-size:calc(18px*var(--s));padding:12px 18px;min-height:52px;box-shadow:0 4px 0 #a8430a;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a8430a}
+button.alt{background:var(--paper2);color:var(--ink);box-shadow:0 4px 0 #b99766}
+button:disabled{background:#d8cbb8;color:#6d6070;box-shadow:none;transform:none;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ui{position:fixed;z-index:2;pointer-events:none}.ui button{pointer-events:auto}
+#top{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) auto;gap:10px;align-items:start}
+.bar{height:24px;border-radius:12px;background:#1b1124d9;border:2px solid #1b1124;overflow:hidden;position:relative;color:#fff;font-size:calc(14px*var(--s));text-align:center;line-height:20px}
+.bar i{position:absolute;inset:0;width:100%;transform-origin:left;background:#e5484d;transition:transform .15s}.bar span{position:relative;text-shadow:0 1px 2px #000}
+#goal{justify-self:center;background:var(--paper);border-radius:12px;padding:6px 14px;text-align:center;max-width:460px;font-size:calc(15px*var(--s))}
+#goal:empty{display:none}
+#gold{grid-column:3;grid-row:1;justify-self:end;background:var(--plum);color:#ffd98a;border-radius:12px;padding:5px 12px;font-size:calc(17px*var(--s));white-space:nowrap}
+#mode{position:fixed;left:0;right:0;bottom:2px;text-align:center;color:#ffe9c9;font-size:13px;text-shadow:0 1px 3px #000}
+#boss{top:calc(max(8px,env(safe-area-inset-top)) + 50px);left:50%;transform:translateX(-50%);width:min(520px,62vw);text-align:center;color:#fff;text-shadow:0 1px 3px #000}
+#boss .bar i{background:linear-gradient(#ff9a3c,#e85a12)}#boss .bar b{position:absolute;left:35%;top:0;bottom:0;width:3px;background:#fff}
+#boss small{display:block;font-size:13px}
+#abort{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 34px);left:max(10px,env(safe-area-inset-left));font-size:14px;min-height:44px;padding:6px 12px}
+#act{right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:210px;height:170px}
+#act button{position:absolute;border-radius:50%;padding:0;touch-action:none}
+#atk{right:0;bottom:0;width:104px;height:104px;font-size:20px!important}
+#dodge{right:112px;bottom:4px;width:78px;height:78px;font-size:15px!important;background:#8fdcff!important;box-shadow:0 4px 0 #3a86ad!important;overflow:hidden}
+#dodge i{position:absolute;inset:0;background:#1b1124b8;transform-origin:bottom;transform:scaleY(0)}#dodge span{position:relative}
+#stick{width:120px;height:120px;border-radius:50%;border:3px solid #fff8;background:#1b112455;transform:translate(-50%,-50%);display:none}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff3dfd9}
+#stick.idle{display:block;left:92px!important;top:auto!important;bottom:-24px;opacity:.55}
+#lobby{left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 10px}
+#lobby .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#lobby .row button{font-size:calc(16px*var(--s));padding:8px 14px}
+#enter{font-size:calc(24px*var(--s));padding:14px 28px;min-height:62px}
+#hint:empty{display:none}#hint{color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;font-size:calc(18px*var(--s));text-align:center;max-width:560px}
+#panel{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:#1b1124a6;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#panel.on{display:grid}#panel.clear{background:none;place-items:end center;pointer-events:none}#panel.clear .card{pointer-events:auto}
+.card{background:var(--paper);border-radius:20px;padding:16px;width:min(880px,100%);max-height:100%;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.card.slim{width:min(520px,100%)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.head h2{font-size:calc(28px*var(--s))}
+.x{min-width:52px;padding:8px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+.form{background:var(--paper2);border-radius:14px;padding:8px;text-align:center;color:var(--ink);box-shadow:none;font-size:calc(17px*var(--s));display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.form.sel{outline:4px solid var(--ember)}.form img{width:104px;height:104px;object-fit:contain}
+.form small,.sub{font:700 calc(13px*var(--s))/1.3 Nunito,system-ui,sans-serif;color:#5d4a5c}
+.eggs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.egg{border-radius:16px;padding:12px;color:#fff;display:flex;flex-direction:column;gap:8px}.egg img{height:120px;align-self:center}.egg h3{font-size:calc(23px*var(--s))}
+.step{display:flex;gap:8px;align-items:center;justify-content:space-between}.step button{min-width:52px;padding:6px}
+.detail{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}.detail>img{width:200px;height:200px;object-fit:contain;background:var(--paper2);border-radius:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.meter{height:14px;border-radius:7px;background:#d9c19c;overflow:hidden;margin:4px 0 8px}.meter i{display:block;height:100%;background:var(--ember)}
+p{margin:0 0 8px}.good{color:#1f6b3a}.bad{color:#a32a16}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;font-size:calc(22px*var(--s))}.pick img{height:96px}.pick small{font:700 calc(13px*var(--s))/1.25 Nunito,sans-serif}
+#toast{position:fixed;z-index:8;left:50%;top:26%;transform:translateX(-50%);background:var(--plum);color:#fff3df;border-radius:12px;padding:10px 18px;max-width:90vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.num{position:fixed;left:0;top:0;z-index:1;font:400 24px "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 #2a1408,0 0 3px #000;pointer-events:none;will-change:transform}
+.num.crit{color:#fff27a;font-size:32px}.num.me{color:#ff8f7a;font-size:28px}.num.heal{color:#a9f5b8}
+#hurt{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 20px #ff2a12}
+#fade{position:fixed;inset:0;z-index:4;background:#2b1e38;pointer-events:none;opacity:0;transition:opacity .25s}
+#fps{position:fixed;right:10px;bottom:2px;z-index:3;color:#fff;font-size:13px;text-shadow:0 1px 2px #000;display:none}
+#skip{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+@media(max-width:620px){#gold{grid-column:2}#top{grid-template-columns:minmax(0,1fr) auto}#goal{grid-column:1/3;grid-row:2;justify-self:stretch}#boss{top:calc(max(8px,env(safe-area-inset-top)) + 96px);width:88vw}#abort{top:auto;bottom:max(200px,env(safe-area-inset-bottom));left:10px}.eggs{grid-template-columns:1fr}.egg img{display:none}.detail{grid-template-columns:1fr}.detail>img{width:130px;height:130px;justify-self:center}.pick img{height:72px}}
+@media(max-height:430px){.card{padding:12px}.head{margin-bottom:8px}.egg img{height:70px}.pick img{height:64px}.pick{font-size:19px}#hint{font-size:16px}#enter{min-height:54px;padding:10px 24px;font-size:21px}#act{height:150px}}
+@media(prefers-reduced-motion:reduce){#fade,#toast,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="ui" id="top"><div class="bar" id="hp"><i></i><span></span></div><div id="goal"></div><div id="gold" class="big"></div></div>
+<button id="abort" class="ui alt" style="pointer-events:auto" hidden>Aufgeben</button>
+<div class="ui" id="boss" hidden><div class="big"></div><div class="bar"><i></i><b></b><span></span></div><small></small></div>
+<div class="ui" id="stick"><i></i></div>
+<div class="ui" id="act" hidden><button id="dodge"><i></i><span>Aus&shy;weichen</span></button><button id="atk">Angriff</button></div>
+<div class="ui" id="lobby" hidden><div id="hint"></div><button id="enter"></button><div class="row"><button class="alt" data-open="eggs">Eier</button><button class="alt" data-open="forms">Sammlung</button><button class="alt" data-open="forge">Schmiede</button><button class="alt" data-open="settings">Optionen</button></div></div>
+<div id="mode" class="ui"></div><div id="hurt"></div><div id="fade"></div><div id="fps"></div>
+<div id="panel"></div><button id="skip" hidden>Überspringen</button><div id="toast" role="status"></div>
+<!--SCRIPT-->
+</body>
+</html>
