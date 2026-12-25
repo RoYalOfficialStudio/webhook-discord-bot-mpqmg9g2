@@ -10,14 +10,15 @@ local function round(n: number): number
 end
 FormRules.round = round
 
-function FormRules.resolve(egg: string, body: string, crystals: number): string?
+function FormRules.resolve(egg: string, body: string, crystals: number, depth: number?): string?
 	if Catalog.eggs[egg] == nil or Catalog.bodies[body] == nil then
 		return nil
 	end
 	if crystals ~= 0 and crystals ~= 1 and crystals ~= 2 then
 		return nil
 	end
-	local storm = crystals == 2
+	if body == "wings" and crystals == 1 and (depth or 1) >= 2 then return egg .. "_e" end
+ local storm = crystals == 2
 	local letter = if body == "wings" then (if storm then "b" else "a") else (if storm then "d" else "c")
 	return egg .. "_" .. letter
 end
@@ -49,7 +50,9 @@ function FormRules.effects(formId: string?, level: number, recipe: string?): any
 	else
 		e.maxHealth += Config.player.armorHealth
 	end
-	if e.heart == "vital" then
+	if e.heart == "echo" then
+  e.waveHeal, e.stormEvery = 8, 8
+ elseif e.heart == "vital" then
 		e.waveHeal = Config.player.vitalHeal
 	else
 		e.stormEvery = Config.companion.stormEvery

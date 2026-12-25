@@ -186,6 +186,15 @@ local themes = {
 	frost = { floor = { "7FA4BF", "90B5CD", "6E93B0" }, mat = "Ice", wall = { "BFDCEC", "9BC2DA" }, pillar = "87AFC9", trim = "C79A4B", glow = "7FE8FF", light = "D8F6FF" },
 	shadow = { floor = { "5A4A8E", "6856A0", "4E407E" }, mat = "Grass", wall = { "40316E", "523F88" }, pillar = "3A2B62", trim = "EADFB4", glow = "C48BFF", light = "E9D8FF" },
 }
+local Catalog=require(script.Parent.Catalog)
+for _,id in ipairs(Catalog.eggOrder) do
+ local e=Catalog.eggs[id]
+ if e.index>3 then
+  local m=Scenes.mood[e.family]
+  Scenes.mood[id]={skyTop=e.dark,skyLow=e.skin,fog=e.slate,fogStart=65,fogEnd=245,sun=m.sun,ambient=m.ambient,clock=m.clock}
+  themes[id]={floor={e.slate,themes[e.family].floor[1],e.slate},wall={e.dark,e.slate},mat=themes[e.family].mat,pillar=e.dark,trim=e.accent,glow=e.color,light=e.accent}
+ end
+end
 Scenes.themes = themes
 
 local function hexColumn(b, x, y, z, r, h, color, mat, o)
@@ -231,10 +240,12 @@ local function pillar(b, egg, T, x, z, r)
 end
 
 function Scenes.buildArena(egg)
-	local b = Spec.new(egg == "glut" and 101 or egg == "frost" and 202 or 303)
+	local id=egg
+ local b=Spec.new(Catalog.eggs[id].index*101)
+ egg=Catalog.eggs[id].family
 	b.kind = "scene"
 	b:joint("root", nil, 0, 0, 0)
-	local L, T = ArenaLayout.byEgg[egg], themes[egg]
+	local L, T = ArenaLayout.byEgg[id], themes[id]
 	local door = ArenaLayout.doorHalf
 	for r, room in ipairs(L.rooms) do
 		local w, z0, z1 = room[1], room[2], room[3]

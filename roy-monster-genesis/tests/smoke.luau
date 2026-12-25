@@ -28,7 +28,8 @@ return function(test, eq, Loader)
 		for _, n in names do roblox.implementProperty(class, n, function(i) return sig(i, n) end) end
 	end
 	local camera = roblox.Instance.new("Camera")
-	camera.ViewportSize = roblox.Vector2.new(915, 412)
+	camera.Parent=real:GetService("Workspace")
+	camera.ViewportSize=roblox.Vector2.new(915,412)
 	roblox.implementMethod("Instance", "GetPropertyChangedSignal", function() return signal() end)
 	roblox.implementMethod("Camera", "WorldToScreenPoint", function() return V3.new(0, 0, 10), true end)
 	roblox.implementMethod("ParticleEmitter", "Emit", function(_, n) assert(n >= 1) end)
@@ -58,7 +59,21 @@ return function(test, eq, Loader)
 	local Prompts = { PromptTriggered = signal() }
 	local fake = { Players = Players, RunService = Run, UserInputService = Input, ProximityPromptService = Prompts, GuiService = {}, HttpService = { GenerateGUID = function() return "test" end },
 		DataStoreService = {}, Lighting = real:GetService("Lighting"), Workspace = real:GetService("Workspace") }
-	local closing
+	local mockOwned, prompts = false,0
+ local completed=signal()
+ fake.MarketplaceService={
+  PromptGamePassPurchaseFinished=completed,
+  UserOwnsGamePassAsync=function(_,id,pass) return id==1 and pass==9876 and mockOwned end,
+  GetProductInfoAsync=function(_,pass,infoType)
+   assert(pass==9876 and infoType==roblox.Enum.InfoType.GamePass)
+   return {IsForSale=true,PriceInRobux=37}
+  end,
+  PromptGamePassPurchase=function(_,who,pass)
+   assert(who==player and pass==9876)
+   prompts+=1
+  end
+ }
+ local closing
 	local fakeGame = { JobId = "", GetService = function(_, n) return fake[n] or real:GetService(n) end, BindToClose = function(_, f) closing = f end }
 	local later = {}
 	Loader.globals = {
@@ -70,7 +85,9 @@ return function(test, eq, Loader)
 	local shared, server = real:GetService("ReplicatedStorage").Shared, real:GetService("ServerScriptService").Server
 	-- frische Module mit den Attrappen
 	Loader.reset()
-	local GameService = G(server.GameService)
+	local Shop=G(shared.Shop)
+ Shop.items.jade.passId=9876 -- ausschließlich in der Attrappe, nie im Place
+ local GameService = G(server.GameService)
 	local service
 	local create = GameService.new
 	GameService.new = function(d) service = create(d) return service end
@@ -121,7 +138,29 @@ return function(test, eq, Loader)
 		assert(real:GetService("Workspace"):FindFirstChild("Lobby"))
 		assert(has("Glut-Ei betreten")) assert(has("hol deinen ersten Drachen")) assert(has("Fortschritt nur in dieser Sitzung"))
 	end)
-	local function playRun(plan)
+	test("Simulierter Pass: dynamischer Preis, Klick, Abbruch, falsche ID, fehlender und bestätigter Besitz",function()
+  local pl=service.players[player]
+  press("Shop")
+  assert(has("37 Robux"))
+  eq(prompts,0)
+  press("37 Robux")
+  eq(prompts,1)
+  completed.fire(player,9876,false)
+  completed.fire(player,9876,true)
+  assert(not pl.verified or not pl.verified.jade)
+  mockOwned=true
+  completed.fire(player,123,true)
+  assert(not pl.verified or not pl.verified.jade)
+  completed.fire(player,9876,true)
+  frame()
+  assert(pl.verified.jade and not has("37 Robux"))
+  service:handle(player,{k="Paint",key="jade"})
+  eq(pl.session.profile.paint,"jade")
+  eq(pl.session.profile.gold,0)
+  service:handle(player,{k="Paint",key="original"})
+  press("Schließen")
+ end)
+ local function playRun(plan)
 		for _ = 1, 30 * 300 do
 			local pl = service.players[player]
 			local sim = pl.sim
@@ -136,6 +175,7 @@ return function(test, eq, Loader)
 	test("Zwei Runden über das echte HUD: Start, Wahl, Sieg, Überspringen, Ausrüsten, Verbessern", function()
 		press("Glut-Ei betreten")
 		assert(service.players[player].sim, "kein Run")
+		for _=1,5 do frame() end -- erster Netzwerk-Snapshot vor der Eingabe
 		sig(buttons("Angriff")[1], "InputBegan").fire({ UserInputType = roblox.Enum.UserInputType.Touch }) frame()
 		sig(buttons("Angriff")[1], "InputEnded").fire({ UserInputType = roblox.Enum.UserInputType.Touch })
 		assert(fromClient.Attack, "Angriff nicht gesendet")
@@ -149,7 +189,9 @@ return function(test, eq, Loader)
 		playRun({ body = "armor", crystals = 2 })
 		for _ = 1, 130 do frame() end
 		assert(has("+5 Splitter")) press("Zur Insel")
-		press("Sammlung") assert(has("Sammlung 1 von 12"))
+		press("Shop") assert(has("Jadegold")) assert(has("Nur Vorschau")) press("Anlegen") press("Schließen")
+  press("Eier") press("›") assert(has("Moos-Ei")) press("‹") press("Schließen")
+  press("Sammlung") assert(has("Sammlung 1 von 500"))
 		for _, d in player.gui:GetDescendants() do
 			if d:IsA("TextLabel") and d.Text == "Donnerhorn" then sig(d.Parent, "Activated").fire() break end
 		end

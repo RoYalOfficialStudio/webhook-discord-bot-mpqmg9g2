@@ -1,1 +1,12 @@
-{ "name": "roy-mg-preview", "private": true, "type": "module" }
+{
+  "name": "roy-mg-preview",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/lilita-one": "6.0.0",
+    "@fontsource/nunito": "6.0.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "three": "0.180.0"
+  }
+}

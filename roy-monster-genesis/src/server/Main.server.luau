@@ -50,12 +50,40 @@ local service = GameService.new({
 		if message.k == "profile" then
 			-- Begleiter für alle sichtbar machen
 			local id = message.profile.equippedFormId
-			player:SetAttribute("Companion", if id == "" then "" else id .. "|" .. (message.profile.equippedBodyByForm[id] or ""))
+			player:SetAttribute("Companion", if id == "" then "" else id .. "|" .. (message.profile.equippedBodyByForm[id] or "") .. "|" .. message.paint)
 		end
 		state:FireClient(player, message)
 	end,
 	placePlayer = place, openArena = World.openArena, closeArena = World.closeArena, setGate = World.setGate,
 })
+
+local Shop=require(Shared.Shop)
+local Market=game:GetService("MarketplaceService")
+local function verify(player,key)
+ local pl=service.players[player]
+ local item=Shop.items[key]
+ if not pl or not item or not item.passId or item.passId<=0 then return end
+ for attempt=1,3 do
+  local ok,owned=pcall(function() return Market:UserOwnsGamePassAsync(player.UserId,item.passId) end)
+  if service.players[player]~=pl then return end
+  if ok and owned then
+   pl.verified=pl.verified or {}
+   pl.verified[key]=true
+   if pl.session then service:sendProfile(pl) end
+   return
+  end
+  if ok then return end
+  task.wait(attempt*2)
+ end
+end
+for _,key in ipairs(Shop.order) do
+ local passId=Shop.items[key].passId
+ if passId and passId>0 then
+  Market.PromptGamePassPurchaseFinished:Connect(function(player,id,success)
+   if id==passId and success then task.spawn(verify,player,key) end
+  end)
+ end
+end
 
 local function onCharacter(player, character)
 	local humanoid = character:WaitForChild("Humanoid", 10)
@@ -77,6 +105,9 @@ local function onPlayer(player)
 		task.spawn(onCharacter, player, player.Character)
 	end
 	service:addPlayer(player, "player_" .. player.UserId)
+ for _,key in ipairs(Shop.order) do
+  if (Shop.items[key].passId or 0)>0 then task.spawn(verify,player,key) end
+ end
 end
 
 Players.PlayerAdded:Connect(onPlayer)

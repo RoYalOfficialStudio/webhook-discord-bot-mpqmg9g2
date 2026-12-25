@@ -1,6 +1,6 @@
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 const [w, h] = process.argv[2].split("x").map(Number), T = Date.now();
-const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({ executablePath: process.env.BROWSER_PATH, args: ["--no-sandbox","--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), p = await ctx.newPage();
 let err = 0; p.on("pageerror", (e) => { err++; console.log("ERR", e.message); });
 await p.goto(new URL('../dist/RoY_MG_Handyvorschau.html', import.meta.url).href); await p.waitForTimeout(1200);

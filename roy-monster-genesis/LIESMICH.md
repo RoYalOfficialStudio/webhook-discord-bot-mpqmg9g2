@@ -1,6 +1,12 @@
 # RoY Monster Genesis – Kurzanleitung
 
-Stand M6. Ein Ei betreten, kämpfen, Körperteil und Kristalle wählen, Boss besiegen, Begleiter ausbrüten.
+Stand M7. 100 Eier, 500 Begleiterformen, 20 Tiefen pro Ei und ein rein kosmetischer Shop. Drei Grundmodelle mit Varianten. Die Robux-Angebote sind deaktiviert, bis eigene Pass-IDs eingetragen sind.
+
+**Start am Handy** Öffne die HTML-Datei in einem Browser mit WebGL. „Eier“ öffnet den Katalog. „Shop“ zeigt Begleiterfarben. Spiele das Glut-Ei zweimal und wähle beim zweiten Run Tiefe 2, Flügel und genau einen zerstörten Kristall für die Glutkrone.
+
+Die vollständigen Spielregeln und Pass-Einrichtung findest du in docs/Entscheidungen.md. Alle Eier und Monster stehen in docs/Bestiarium.csv.
+
+ Ein Ei betreten, kämpfen, Körperteil und Kristalle wählen, Boss besiegen, Begleiter ausbrüten.
 
 ## Sofort auf dem Handy spielen
 
@@ -15,7 +21,7 @@ Die Vorschau nutzt dieselben Spielregeln wie das Roblox-Projekt. Die Grafik zeic
 
 ## In Roblox öffnen (Windows oder Mac nötig)
 
-1. Roblox Studio installieren und `RoY_MG_M6.rbxlx` öffnen.
+1. Roblox Studio installieren und `RoY_MG_M7.rbxlx` öffnen.
 2. Auf Play drücken. In Studio wird bewusst nur für die Sitzung gespeichert.
 3. Die Liste „Studio“ in `docs/Testprotokoll.md` abarbeiten.
 
@@ -38,7 +44,7 @@ Vor einer öffentlichen Version `Config.storage.environment` von `"Test"` auf `"
 | Pfad | Inhalt |
 |---|---|
 | `src/shared/Config.luau` | alle Zahlen: Leben, Schaden, Belohnungen, Tiefen, Speicherung |
-| `src/shared/Catalog.luau` | Eier, zwölf Formen, Texte |
+| `src/shared/Catalog.luau` | Eier, 500 Formen, Texte |
 | `src/shared/Creatures.luau`, `Anim.luau`, `Scenes.luau` | Figuren, Bewegungen, Insel und Arenen |
 | `src/server/` | Kampf, Belohnungen, Speicherung (nur der Server entscheidet) |
 | `src/client/` | Oberfläche, Kamera, Effekte |
@@ -47,12 +53,12 @@ Vor einer öffentlichen Version `Config.storage.environment` von `"Test"` auf `"
 
 ## Selbst bauen (Computer)
 
-Benötigt Rojo, Lune, luau-lsp und luau-ast in einem Ordner (`TOOLS`), dazu Node mit den Paketen aus `preview/package.json`.
+Benötigt Rojo, Lune und luau-ast in einem Ordner (`TOOLS`), dazu Node mit den Paketen aus `preview/package.json`.
 
 ```
-rojo build -o RoY_MG_M6.rbxlx
-TOOLS=... ./tools/check.sh
-TOOLS=... NODE_MODULES=.../node_modules node preview/build.mjs
+npm install --prefix preview
+TOOLS=/pfad/zu/werkzeugen NODE_MODULES="$PWD/preview/node_modules" bash tools/check.sh
+python3 tools/pack.py
 ```
 
 ## Fremdbestandteile

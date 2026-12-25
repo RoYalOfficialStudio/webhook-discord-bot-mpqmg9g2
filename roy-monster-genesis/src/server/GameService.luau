@@ -7,6 +7,7 @@ local ProfileRules = require(Shared.ProfileRules)
 local RunSim = require(script.Parent.RunSim)
 local ProfileStore = require(script.Parent.ProfileStore)
 
+local Shop=require(Shared.Shop)
 local GameService = {}
 GameService.__index = GameService
 
@@ -120,7 +121,7 @@ function GameService:sendProfile(pl: any)
 		eggs[egg] = { open = open, why = why or "", maxDepth = ProfileRules.maxDepth(p, egg) }
 	end
 	self.d.send(pl.pid, {
-		k = "profile", profile = ProfileRules.copy(p), eggs = eggs, forgeOpen = ProfileRules.forgeOpen(p),
+		k = "profile", profile = ProfileRules.copy(p), paint = Shop.active(p,pl.verified), owned = ProfileRules.copy(pl.verified or {}), eggs = eggs, forgeOpen = ProfileRules.forgeOpen(p),
 		token = pl.token, save = pl.session.status, storage = self.d.storageMode,
 	})
 end
@@ -257,7 +258,15 @@ function GameService:handle(pid: any, m: any)
 	end
 	if k == "StartRun" then
 		self:startRun(pl, m.egg, m.depth)
-	elseif k == "Setting" then
+	elseif k == "Paint" then
+  if pl.state~="lobby" then return end
+  local p=pl.session.profile
+  if Shop.allowed(p,m.key,pl.verified) and p.paint~=m.key then
+   p.paint=m.key
+   p.revision+=1
+   self:sendProfile(pl)
+  end
+ elseif k == "Setting" then
 		if ProfileRules.setSetting(pl.session.profile, m.key, m.value) then
 			self:sendProfile(pl)
 		end

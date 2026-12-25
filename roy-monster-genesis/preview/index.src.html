@@ -74,6 +74,8 @@ p{margin:0 0 8px}.good{color:#1f6b3a}.bad{color:#a32a16}
 @media(max-width:620px){#gold{grid-column:2}#top{grid-template-columns:minmax(0,1fr) auto}#goal{grid-column:1/3;grid-row:2;justify-self:stretch}#boss{top:calc(max(8px,env(safe-area-inset-top)) + 96px);width:88vw}#abort{top:auto;bottom:max(200px,env(safe-area-inset-bottom));left:10px}.eggs{grid-template-columns:1fr}.egg img{display:none}.detail{grid-template-columns:1fr}.detail>img{width:130px;height:130px;justify-self:center}.pick img{height:72px}}
 @media(max-height:430px){.card{padding:12px}.head{margin-bottom:8px}.egg img{height:70px}.pick img{height:64px}.pick{font-size:19px}#hint{font-size:16px}#enter{min-height:54px;padding:10px 24px;font-size:21px}#act{height:150px}}
 @media(prefers-reduced-motion:reduce){#fade,#toast,.bar i{transition:none}}
+.pager{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 16px}.pager button{min-width:44px;padding:4px 10px}.pager b{flex:1;text-align:center}.paintgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-top:12px}.paint{border-radius:16px;background:#302340;color:#fff4db;text-align:center;display:flex;align-items:center;flex-direction:column;padding:10px 6px;gap:6px;font-size:14px}.paint h3{font-size:20px;margin:0;color:#ffda8b}.paint img{height:106px;object-fit:contain}.paint button{width:93%;margin-top:auto;font-size:16px}.shopintro p{margin:4px 0}.paint button[disabled]{opacity:.85}
+@media(max-width:500px){.pager{gap:4px;font-size:13px}.pager button{padding:3px;min-width:36px}.paintgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.paint h3{font-size:17px}#lobby .row button{padding:7px 10px}.paint button{padding:5px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -82,7 +84,7 @@ p{margin:0 0 8px}.good{color:#1f6b3a}.bad{color:#a32a16}
 <div class="ui" id="boss" hidden><div class="big"></div><div class="bar"><i></i><b></b><span></span></div><small></small></div>
 <div class="ui" id="stick"><i></i></div>
 <div class="ui" id="act" hidden><button id="dodge"><i></i><span>Aus&shy;weichen</span></button><button id="atk">Angriff</button></div>
-<div class="ui" id="lobby" hidden><div id="hint"></div><button id="enter"></button><div class="row"><button class="alt" data-open="eggs">Eier</button><button class="alt" data-open="forms">Sammlung</button><button class="alt" data-open="forge">Schmiede</button><button class="alt" data-open="settings">Optionen</button></div></div>
+<div class="ui" id="lobby" hidden><div id="hint"></div><button id="enter"></button><div class="row"><button class="alt" data-open="eggs">Eier</button><button class="alt" data-open="forms">Sammlung</button><button class="alt" data-open="forge">Schmiede</button><button class="alt" data-open="shop">Shop</button><button class="alt" data-open="settings">Optionen</button></div></div>
 <div id="mode" class="ui"></div><div id="hurt"></div><div id="fade"></div><div id="fps"></div>
 <div id="panel"></div><button id="skip" hidden>Überspringen</button><div id="toast" role="status"></div>
 <!--SCRIPT-->

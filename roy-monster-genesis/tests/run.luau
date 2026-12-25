@@ -102,22 +102,22 @@ test("T01b Vor der 35-%-Pause zerstörte Kristalle zählen mit", function()
 	local r = play(w, 1, { body = "armor", crystals = 2, early = true })
 	eq(r.formId, "glut_d")
 end)
-test("T02 Zwölf eindeutige IDs, jeder Pfad liefert genau eine gültige Form", function()
+test("T02 500 eindeutige IDs, jeder Pfad liefert genau eine gültige Form", function()
 	local seen, n = {}, 0
 	for _, id in Catalog.formOrder do assert(not seen[id]) seen[id] = true n += 1 end
-	eq(n, 12)
+	eq(n, 500)
 	local reached = {}
 	for _, egg in Catalog.eggOrder do
 		for body in Catalog.bodies do
 			for c = 0, 2 do
-				local id = FormRules.resolve(egg, body, c)
+				local id = FormRules.resolve(egg, body, c, 2)
 				assert(Catalog.forms[id]) reached[id] = true
 			end
 		end
 	end
 	local r = 0
 	for _ in reached do r += 1 end
-	eq(r, 12)
+	eq(r, 500)
 	eq(FormRules.resolve("glut", "wings", 3), nil) eq(FormRules.resolve("x", "wings", 1), nil)
 end)
 test("T03 Zwei gleiche Siege und ein Upgrade: 175 Gold, 2 Kerne, 0 Splitter, Level 2, dann Frost offen", function()
@@ -403,7 +403,7 @@ test("M4: 60 Durchläufe hintereinander ohne Rückstände (20 je Ei)", function(
 	w.service:addPlayer(1, "p")
 	local p = w.service.players[1].session.profile
 	local wins, line = 0, {}
-	for _, egg in Catalog.eggOrder do
+	for _, egg in Catalog.portals do
 		local total, low, high = 0, 1e9, 0
 		for i = 1, 20 do
 			local r, sim = play(w, 1, { egg = egg, depth = math.min(P.maxDepth(p, egg), 4), body = if i % 2 == 0 then "wings" else "armor", crystals = i % 3 })
@@ -418,14 +418,14 @@ test("M4: 60 Durchläufe hintereinander ohne Rückstände (20 je Ei)", function(
 	end
 	return wins .. "/60 Siege des Testbots, reine Kampfzeit " .. table.concat(line, ", ")
 end)
-test("Jede Tiefe 1–20 aller Eier läuft fehlerfrei bis zu einem Ende", function()
+test("Jede Tiefe 1–20 der drei ursprünglichen Eier läuft fehlerfrei bis zu einem Ende", function()
 	local w = world()
 	w.service:addPlayer(1, "p")
 	local p = w.service.players[1].session.profile
 	for _, egg in Catalog.eggOrder do p.bestDepthByEgg[egg] = 19 p.winsByEgg[egg] = 3 end
 	p.forms.glut_d = { level = 10, shards = 0 } p.equippedFormId = "glut_d"
 	local best = {}
-	for _, egg in Catalog.eggOrder do
+	for _, egg in Catalog.portals do
 		best[egg] = 0
 		for d = 1, 20 do
 			local r = play(w, 1, { egg = egg, depth = d, body = "wings", crystals = 0 })
@@ -434,6 +434,91 @@ test("Jede Tiefe 1–20 aller Eier läuft fehlerfrei bis zu einem Ende", functio
 		end
 	end
 	return "höchster Botsieg: Glut " .. best.glut .. ", Frost " .. best.frost .. ", Schatten " .. best.shadow
+end)
+test("100 Eier: alle 500 Funde, 200 Rezepte, Freischaltungen, Migration und Laden",function()
+ local p=assert(P.load({schemaVersion=2,gold=10,forms={},winsByEgg={glut=0}}))
+ eq(#Catalog.eggOrder,100)
+ local seen={}
+ for i,egg in ipairs(Catalog.eggOrder) do
+  assert(P.isEggUnlocked(p,egg))
+  for j,path in ipairs({{"wings",0},{"wings",2},{"armor",0},{"armor",2},{"wings",1}}) do
+   local r=assert(P.applyVictory(p,{egg=egg,body=path[1],crystals=path[2],depth=if j==5 then 2 else 1,runId=egg..j}))
+   local f=Catalog.forms[r.formId]
+   assert(f and not seen[f.name],f.name)
+   seen[f.name]=true
+   if i<100 then eq(P.isEggUnlocked(p,Catalog.eggOrder[i+1]),j>=3) end
+  end
+  for _,kind in ipairs({"armor","wings"}) do
+   p.coresByEgg[egg]=10
+   p.gold=1000
+   if egg~="glut" then assert(P.forge(p,egg..":"..kind)) end
+  end
+ end
+ for _,kind in ipairs({"armor","wings"}) do assert(P.forge(p,"glut:"..kind)) end
+ local q=assert(P.load(p))
+ for _,id in Catalog.formOrder do assert(q.forms[id]) end
+ for _,egg in Catalog.eggOrder do for _,k in {"wings","armor"} do assert(q.knownRecipes[egg..":"..k]) end end
+end)
+test("100 Arenen, Schalen, Bosse und 500 Begleitermodelle",function()
+ local B,D=Loader.shared("Creatures"),Loader.shared("Scenes")
+ for _,egg in Catalog.eggOrder do
+  assert(#D.buildArena(egg).parts>30 and #B.minion(egg).parts>0 and #B.crystal(egg).parts>0 and #B.hatchEgg(egg).parts>0 and #B.beast({egg=egg,boss=true}).parts>0)
+ end
+ for _,id in Catalog.formOrder do
+  local f=Catalog.forms[id]
+  local b=B.beast({egg=f.egg,body=f.body,heart=f.heart})
+  for _,part in b.parts do assert(part.c and #part.c==6 and b.joints[part.j]) end
+ end
+end)
+test("Echoherz im echten Run: Flügel und genau ein Kristall ab Tiefe 2",function()
+ local w=world()
+ w.service:addPlayer(1,"p")
+ assert(play(w,1,{body="wings",crystals=1}).win)
+ local r=play(w,1,{depth=2,body="wings",crystals=1})
+ eq(r.formId,"glut_e")
+end)
+test("Shop: keine Vorteile, kein gefälschter Besitz, keine Fremd-IDs",function()
+ local Shop=Loader.shared("Shop")
+ local w=world()
+ w.service:addPlayer(1,"p")
+ local pl=w.service.players[1]
+ local p=pl.session.profile
+ p.forms.glut_a={level=3,shards=10}
+ p.equippedFormId="glut_a"
+ local before=P.activeEffects(p)
+ for _,key in {"jade","royal","nova","unknown","sun","ice"} do
+  send(w,1,{k="Paint",key=key,verified=true})
+  eq(p.paint,"original")
+ end
+ send(w,1,{k="Paint",key="fern"})
+ eq(p.paint,"fern")
+ eq(assert(P.load(p)).paint,"fern")
+ local old=Shop.items.jade.passId
+ Shop.items.jade.passId=123
+ send(w,1,{k="Paint",key="jade"})
+ eq(p.paint,"fern")
+ pl.verified={jade=true}
+ send(w,1,{k="Paint",key="jade"})
+ eq(p.paint,"jade")
+ eq(Shop.active(p,nil),"original")
+ Shop.items.jade.passId=old
+ for k,v in before do eq(P.activeEffects(p)[k],v) end
+ eq(p.gold,0) eq(p.forms.glut_a.shards,10)
+end)
+test("100 vollständige Kämpfe mit dem Testbot auf Tiefe 1",function()
+ local w=world()
+ w.service:addPlayer(1,"p")
+ local p=w.service.players[1].session.profile
+ p.forms.glut_d={level=10,shards=0}
+ p.equippedFormId="glut_d"
+ local wins=0
+ for _,egg in ipairs(Catalog.eggOrder) do
+  p.winsByEgg[egg]=3
+  local r=play(w,1,{egg=egg,body="armor",crystals=0})
+  assert(r and not r.aborted,egg)
+  if r.win then wins+=1 end
+ end
+ return wins.."/100 Siege mit Stufe 10"
 end)
 for _, extra in { "tests/scene.luau", "tests/smoke.luau" } do
 	if fs.isFile(extra) then require("./" .. string.gsub(string.gsub(extra, "tests/", ""), ".luau", ""))(test, eq, Loader) end

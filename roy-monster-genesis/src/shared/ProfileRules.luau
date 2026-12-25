@@ -20,12 +20,14 @@ end
 ProfileRules.copy = copy
 
 function ProfileRules.new(): any
-	return {
+	local zeros = {} :: {[string]:number}
+ for _,egg in ipairs(Catalog.eggOrder) do zeros[egg]=0 end
+ return {
 		schemaVersion = Config.schemaVersion,
-		gold = 0,
-		coresByEgg = { glut = 0, frost = 0, shadow = 0 },
-		winsByEgg = { glut = 0, frost = 0, shadow = 0 },
-		bestDepthByEgg = { glut = 0, frost = 0, shadow = 0 },
+		gold = 0, paint="original",
+		coresByEgg = copy(zeros),
+		winsByEgg = copy(zeros),
+		bestDepthByEgg = copy(zeros),
 		forms = {},
 		equippedFormId = "",
 		knownRecipes = {},
@@ -115,22 +117,19 @@ function ProfileRules.load(raw: any): (any?, string?)
 		end
 	end
 	p.lastProcessedRun = if type(data.lastProcessedRun) == "string" then data.lastProcessedRun else ""
-	p.revision = whole(data.revision, 0, 1e12)
+	if type(data.paint)=="string" and #data.paint<24 then p.paint=data.paint end
+ p.revision = whole(data.revision, 0, 1e12)
 	return p, nil
 end
 
 function ProfileRules.isEggUnlocked(p: any, egg: string): (boolean, string?)
-	local previous: string? = nil
-	for _, id in ipairs(Catalog.eggOrder) do
-		if id == egg then
-			if previous == nil or p.winsByEgg[previous] >= E.winsToUnlockNext then
-				return true, nil
-			end
-			return false, string.format("%s • %d von %d Siegen im %s", Catalog.eggs[egg].name, p.winsByEgg[previous], E.winsToUnlockNext, Catalog.eggs[previous].name)
-		end
-		previous = id
-	end
-	return false, "Unbekanntes Ei"
+	local e = Catalog.eggs[egg]
+ if e == nil then return false,"Unbekanntes Ei" end
+ if e.index == 1 then return true,nil end
+ local previous=Catalog.eggOrder[e.index-1]
+ local wins=p.winsByEgg[previous] or 0
+ if wins >= E.winsToUnlockNext then return true,nil end
+ return false,string.format("%d von %d Siegen im %s",wins,E.winsToUnlockNext,Catalog.eggs[previous].name)
 end
 
 function ProfileRules.maxDepth(p: any, egg: string): number
@@ -159,7 +158,7 @@ function ProfileRules.applyVictory(p: any, run: any): (any?, string?)
 	if p.lastProcessedRun == run.runId then
 		return nil, "duplicate"
 	end
-	local formId = FormRules.resolve(run.egg, run.body, run.crystals)
+	local formId = FormRules.resolve(run.egg, run.body, run.crystals, run.depth)
 	if formId == nil or not ProfileRules.isEggUnlocked(p, run.egg) or run.depth < 1 or run.depth > ProfileRules.maxDepth(p, run.egg) then
 		return nil, "invalid"
 	end

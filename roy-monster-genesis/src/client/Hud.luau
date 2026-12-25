@@ -78,13 +78,76 @@ local function head(parent, title, back)
 end
 
 local menus = {}
+local Shop=require(Shared.Shop)
+local Market=game:GetService("MarketplaceService")
+local page=1
+local function pager(c,id)
+ local r=row(c,1)
+ local function turn(label,by)
+  Ui.button(label,function()
+   page=math.clamp(page+by,1,math.ceil(#Catalog.eggOrder/3))
+   Hud.menu=""
+   Hud.open(id)
+  end,{Size=UDim2.new(0.15,-8,0,52),BackgroundColor3=C.paper2,Parent=r},page+by>=1 and page+by<=math.ceil(#Catalog.eggOrder/3))
+ end
+ turn("−5",-5)
+ turn("‹",-1)
+ Ui.text("Eier " .. (page*3-2) .. " – " .. math.min(100,page*3) .. " / 100",16,{Size=UDim2.new(0.4,-8,0,52),AutomaticSize=Enum.AutomaticSize.None,TextXAlignment=Enum.TextXAlignment.Center,Parent=r})
+ turn("›",1)
+ turn("+5",5)
+ local list={}
+ for i=page*3-2,math.min(page*3,#Catalog.eggOrder) do table.insert(list,Catalog.eggOrder[i]) end
+ return list
+end
+function menus.shop(c)
+ head(c,"Begleiterfarben")
+ Ui.text("Nur Optik • Eine Farbe für alle Begleiter. Alle Eier und Fähigkeiten sind erspielbar.",16,{Parent=c,LayoutOrder=1})
+ local p=Hud.view.profile
+ local f=Catalog.forms[p.equippedFormId] or Catalog.forms.glut_a
+ local body,style=FormRules.effectiveBody(f.id,p.equippedBodyByForm[f.id])
+ for i,key in ipairs(Shop.order) do
+  local item=Shop.items[key]
+  local r=row(c,1+i,100)
+  Ui.portrait({egg=f.egg,body=body,style=style,heart=f.heart,paint=key},{Size=UDim2.fromOffset(98,98),BackgroundColor3=C.plum,BackgroundTransparency=0,Parent=r})
+  local active=Hud.view.paint==key
+  local owned=Shop.allowed(p,key,Hud.view.owned)
+  local caption=if item.passId then "Einmaliger Pass" elseif item.need==0 then "Kostenlos" else "Ab "..item.need.." Formen"
+  Ui.text(item.name.."\n"..caption,16,{Parent=r,Size=UDim2.new(1,-298,0,90),AutomaticSize=Enum.AutomaticSize.None})
+  local props={Size=UDim2.fromOffset(168,56),TextSize=15,Parent=r}
+  if owned then
+   Ui.button(if active then "Angelegt" else "Anlegen",function() send({k="Paint",key=key}) end,props,not active)
+  elseif (item.passId or 0)>0 then
+   local id=item.passId
+   local button=Ui.button("Preis laden …",nil,props)
+   local ready=false
+   task.spawn(function()
+    local ok,info=pcall(function() return Market:GetProductInfoAsync(id,Enum.InfoType.GamePass) end)
+    if not button.Parent then return end
+    ready=ok and info and info.IsForSale and type(info.PriceInRobux)=="number"
+    button.Text=if ready then "Kaufen • "..info.PriceInRobux.." Robux" else "Nicht erhältlich"
+    button.Active=ready==true
+   end)
+   button.Activated:Connect(function()
+    if not ready or Hud.menu~="shop" or Hud.view.owned[key] then return end
+    ready=false
+    local ok=pcall(function() Market:PromptGamePassPurchase(Players.LocalPlayer,id) end)
+    if not ok then Hud.toast("Kauf nicht verfügbar") end
+    task.delay(2,function() ready=true end)
+   end)
+  else
+   Ui.button(if item.passId then "Nur Vorschau" else "Gesperrt",nil,props,false)
+  end
+ end
+end
+
 
 function menus.eggs(c)
 	head(c, "Wähle ein Ei")
+ local eggs=pager(c,"eggs")
 	local grid = Ui.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1, Parent = c }, {
-		Ui.new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -8, 0, 272), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
+		Ui.new("UIGridLayout", { CellSize = UDim2.new(1 / (if Workspace.CurrentCamera.ViewportSize.X < 730 then 2 else 3), -8, 0, 324 * Ui.textScale), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	for i, egg in ipairs(Catalog.eggOrder) do
+	for i, egg in ipairs(eggs) do
 		local e, v = Catalog.eggs[egg], Hud.view.eggs[egg]
 		local depth = math.clamp(Hud.selected[egg] or v.maxDepth, 1, v.maxDepth)
 		local f = Ui.frame({ BackgroundColor3 = Color3.fromHex(e.dark), LayoutOrder = i, Parent = grid }, { Ui.corner(14), Ui.pad(10), Ui.list(5) })
@@ -119,11 +182,16 @@ function menus.forms(c)
 	for _ in pairs(p.forms) do
 		count += 1
 	end
-	head(c, "Sammlung " .. count .. " von 12")
+	head(c, "Sammlung " .. count .. " von 500")
+ local eggs=pager(c,"forms")
+ local forms={}
+ for _,egg in ipairs(eggs) do
+  for _,letter in ipairs({"a","b","c","d","e"}) do table.insert(forms,egg.."_"..letter) end
+ end
 	local grid = Ui.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1, Parent = c }, {
-		Ui.new("UIGridLayout", { CellSize = UDim2.fromOffset(150, 196 * Ui.textScale), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
+		Ui.new("UIGridLayout", { CellSize = UDim2.fromOffset(150, 242 * Ui.textScale), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
-	for i, id in ipairs(Catalog.formOrder) do
+	for i, id in ipairs(forms) do
 		local form, own = Catalog.forms[id], p.forms[id]
 		local f = Ui.new("TextButton", { Text = "", AutoButtonColor = own ~= nil, BackgroundColor3 = if p.equippedFormId == id then C.gold else C.paper2, BorderSizePixel = 0, LayoutOrder = i, Parent = grid }, { Ui.corner(14), Ui.pad(6), Ui.list(2, false, Enum.HorizontalAlignment.Center) })
 		local body, style = FormRules.effectiveBody(id, p.equippedBodyByForm[id])
@@ -204,12 +272,13 @@ function menus.forge(c)
 	end
 	Ui.text("Ein Rezept kostet 3 Kerne und 200 Gold und bleibt für immer. Du hast " .. p.gold .. " Gold.", 15, { LayoutOrder = 1, Parent = c })
 	local grid = Ui.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, Parent = c }, {
-		Ui.new("UIGridLayout", { CellSize = UDim2.new(1 / 3, -8, 0, 226 * Ui.textScale), CellPadding = UDim2.fromOffset(12, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
+		Ui.new("UIGridLayout", { CellSize = UDim2.new(1 / (if Workspace.CurrentCamera.ViewportSize.X < 730 then 2 else 3), -8, 0, 262 * Ui.textScale), CellPadding = UDim2.fromOffset(12, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	local center = Enum.TextXAlignment.Center
+ local eggs=pager(c,"forge")
 	local n = 0
 	for _, body in ipairs({ "wings", "armor" }) do
-		for _, egg in ipairs(Catalog.eggOrder) do
+		for _, egg in ipairs(eggs) do
 			n += 1
 			local key, e = Catalog.recipeId(egg, body), Catalog.eggs[egg]
 			local known, found = p.knownRecipes[key], ProfileRules.bodyDiscovered(p, egg, body)
@@ -238,7 +307,7 @@ function menus.settings(c)
 	end
 end
 
-local widths = { eggs = 860, forms = 860, form = 760, forge = 860, settings = 460 }
+local widths = { shop=620, eggs = 860, forms = 860, form = 760, forge = 860, settings = 460 }
 function Hud.open(id, arg)
 	if Hud.view == nil or Hud.run then
 		return
@@ -375,10 +444,11 @@ local function runPanel(snap, run, z)
 			Ui.text(Catalog.bodies[body].effect, 13, { TextXAlignment = Enum.TextXAlignment.Center, LayoutOrder = 3, Parent = b })
 		end
 	else
-		Ui.title("Beide Kristalle zerstören für ein Sturmherz", 20, { LayoutOrder = 1, Parent = c })
-		Ui.text("Zerstört: " .. snap.crystals .. " von 2. Der Kampf wartet auf deine Wahl.", 15, { LayoutOrder = 2, Parent = c })
+		local echo = snap.crystals==1 and snap.body=="wings" and run.depth>=2
+  Ui.title(if echo then "Echoherz behalten oder Sturmherz erkämpfen?" else "Beide Kristalle zerstören für ein Sturmherz", 20, { LayoutOrder = 1, Parent = c })
+		Ui.text("Zerstört: " .. snap.crystals .. " von 2. Echoherz ab Tiefe 2 mit Flügeln und genau 1 Kristall.", 15, { LayoutOrder = 2, Parent = c })
 		local r = row(c, 3, 56)
-		for i, o in ipairs({ { "hunt", "Kristalle jagen" }, { "continue", "Kampf fortsetzen" } }) do
+		for i, o in ipairs({ { "hunt", if echo then "Sturmherz jagen" else "Kristalle jagen" }, { "continue", if echo then "Echoherz behalten" else "Kampf fortsetzen" } }) do
 			Ui.button(o[2], function()
 				send({ k = "ChooseCrystalPath", path = o[1] })
 			end, { Size = UDim2.new(0.5, -5, 1, 0), BackgroundColor3 = if i == 1 then C.ember else C.paper2, Parent = r })
@@ -407,7 +477,7 @@ local function goalText(snap, run)
 	elseif snap.sub == "hunt" then
 		return "Zerstöre die Kristalle: " .. snap.crystals .. " von 2"
 	elseif snap.sub == "final" then
-		return if snap.crystals == 2 then "Letztes Drittel! Sturmherz gesichert" else "Letztes Drittel! Vitalherz"
+		return if snap.crystals == 2 then "Letztes Drittel! Sturmherz gesichert" elseif snap.crystals==1 and snap.body=="wings" and run.depth>=2 then "Letztes Drittel! Echoherz" else "Letztes Drittel! Vitalherz"
 	end
 	return "Besiege " .. e.bossGoal .. ". Kristalle: " .. snap.crystals .. " von 2"
 end
@@ -546,10 +616,10 @@ function Hud.build(sender)
 		Hud.startSelected(Hud.near)
 	end, { Size = UDim2.fromOffset(320, 62), TextSize = 23, LayoutOrder = 2, Parent = lobby })
 	local r = Ui.new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 52), LayoutOrder = 3, Parent = lobby }, { Ui.list(8, true, Enum.HorizontalAlignment.Center) })
-	for i, m in ipairs({ { "eggs", "Eier" }, { "forms", "Sammlung" }, { "forge", "Schmiede" }, { "settings", "Optionen" } }) do
+	for i, m in ipairs({ { "eggs", "Eier" }, { "forms", "Sammlung" }, { "forge", "Schmiede" }, { "shop", "Shop" }, { "settings", "Optionen" } }) do
 		Ui.button(m[2], function()
 			Hud.open(m[1])
-		end, { Size = UDim2.fromOffset(if i == 1 then 84 else 118, 52), TextSize = 16, BackgroundColor3 = C.paper2, LayoutOrder = i, Parent = r })
+		end, { Size = UDim2.fromOffset(if i == 1 or i == 4 then 69 else 106, 52), TextSize = 16, BackgroundColor3 = C.paper2, LayoutOrder = i, Parent = r })
 	end
 	mode = Ui.text("", 13, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), TextColor3 = white, TextStrokeTransparency = 0.4, TextXAlignment = center, Parent = gui })
 	panel = Ui.frame({ BackgroundColor3 = C.dark, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 5, Parent = gui })

@@ -13,6 +13,7 @@ const cost = (l) => Rules.get("upgradeCost")(l);
 const recipeName = (id) => CatFn.get("recipeName")(id)[0];
 
 // ---------- Server ----------
+const Shop=toJs(req("shared/Shop"));
 const KEY = "roy-mg-preview-v1";
 let memory = {};
 try { memory = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { memory = {}; }
@@ -65,6 +66,9 @@ function mood(id) {
 }
 let place = "";
 function show(id) {
+  for(const [k,obj] of Object.entries(places)) if(k!=="lobby" && k!==id){
+    obj.removeFromParent();obj.traverse(c=>{if(c.isMesh){c.geometry.dispose();for(const m of [c.material].flat())m.dispose()}});delete places[k];
+  }
   if (!places[id]) {
     places[id] = buildStatic(toJs(id === "lobby" ? Scenes.get("buildLobby")()[0] : Scenes.get("buildArena")(id)[0]));
     if (id === "lobby") {
@@ -166,10 +170,11 @@ let panelKind = "";
 function runPanels() {
   let want = "";
   if (snap.phase === "altar" && me.z > LAY.byEgg[run.egg].altars[0][1] - 13) want = "body"; else if (snap.sub === "decision") want = "crystal";
+  const echo=snap.crystals===1 && snap.body==="wings" && run.depth>=2;
   if (menu || want === panelKind) return;
   panelKind = want;
   if (want === "body") panel(`<div class="card slim"><h3 style="margin-bottom:8px;font-size:20px">Welches Körperteil soll dein Begleiter bekommen?</h3><div class="two">${["wings", "armor"].map((b) => `<button class="pick ${b === "armor" ? "alt" : ""}" data-body="${b}"><img src="${thumb({ egg: run.egg, body: b })}" alt="">${Catalog.bodies[b].name}<small>${Catalog.bodies[b].effect}</small></button>`).join("")}</div></div>`, true);
-  else if (want === "crystal") panel(`<div class="card slim"><h3 style="font-size:21px;margin-bottom:6px">Beide Kristalle zerstören für ein Sturmherz</h3><p>Zerstört: ${snap.crystals} von 2. Der Kampf wartet auf deine Wahl.</p><div class="two"><button data-path="hunt">Kristalle jagen</button><button class="alt" data-path="continue">Kampf fortsetzen</button></div></div>`, true);
+  else if (want === "crystal") panel(`<div class="card slim"><h3 style="font-size:21px;margin-bottom:6px">${echo?"Echoherz behalten oder Sturmherz erkämpfen?":"Beide Kristalle zerstören für ein Sturmherz"}</h3><p>Zerstört: ${snap.crystals} von 2. Echoherz ab Tiefe 2 mit Flügeln und genau 1 Kristall.</p><div class="two"><button data-path="hunt">${echo?"Sturmherz jagen":"Kristalle jagen"}</button><button class="alt" data-path="continue">${echo?"Echoherz behalten":"Kampf fortsetzen"}</button></div></div>`, true);
   else closePanel();
 }
 function goal() {
@@ -181,7 +186,7 @@ function goal() {
   if (snap.sub === "approach") return `Betritt den Kern. ${E.boss} wartet`;
   if (snap.sub === "decision") return "Triff deine Wahl";
   if (snap.sub === "hunt") return `Zerstöre die Kristalle: ${snap.crystals} von 2`;
-  if (snap.sub === "final") return snap.crystals === 2 ? "Letztes Drittel! Sturmherz gesichert" : "Letztes Drittel! Vitalherz";
+  if (snap.sub === "final") return snap.crystals === 2 ? "Letztes Drittel! Sturmherz gesichert" : snap.crystals===1 && snap.body==="wings" && run.depth>=2 ? "Letztes Drittel! Echoherz" : "Letztes Drittel! Vitalherz";
   return `Besiege ${E.bossGoal}. Kristalle: ${snap.crystals} von 2`;
 }
 
@@ -227,8 +232,8 @@ const thumbs = {}, tScene = new THREE.Scene(), tCam = new THREE.PerspectiveCamer
 { const a = new THREE.DirectionalLight(0xfff0d8, 3); a.position.set(3, 6, 6); tScene.add(a, new THREE.HemisphereLight(0xffffff, 0x8a7a90, 2.6)); }
 function thumb(o) {
   const key = JSON.stringify(o);
-  if (thumbs[key]) return thumbs[key];
-  const f = o.form && Catalog.forms[o.form], m = buildModel(spec("beast", f ? { egg: f.egg, heart: f.heart, body: o.recipe ? o.recipe.split(":")[1] : f.body, style: o.recipe ? o.recipe.split(":")[0] : f.egg } : { egg: o.egg, body: o.body, boss: o.boss }), o.dark ? { silhouette: "#6b5468" } : {});
+  if (thumbs[key]) return thumbs[key]; if(Object.keys(thumbs).length>48) delete thumbs[Object.keys(thumbs)[0]];
+  const f = o.form && Catalog.forms[o.form], m = buildModel(spec("beast", f ? { egg: f.egg, heart: f.heart, paint:o.paint, body: o.recipe ? o.recipe.split(":")[1] : f.body, style: o.recipe ? o.recipe.split(":")[0] : f.egg } : { egg: o.egg, body: o.body, boss: o.boss }), o.dark ? { silhouette: "#6b5468" } : {});
   pose(m, { t: 0.9 }); m.root.rotation.y = Math.PI + 0.7; tScene.add(m.root); tCam.position.set(0, 4.2, 11.5); tCam.lookAt(0, 2.05, 0);
   const old = R.getRenderTarget(), buf = new Uint8Array(256 * 256 * 4); R.setRenderTarget(tTarget); R.setClearColor(0, 0); R.clear(); R.render(tScene, tCam); R.readRenderTargetPixels(tTarget, 0, 0, 256, 256, buf); R.setRenderTarget(old); m.dispose();
   const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), im = x.createImageData(256, 256);
@@ -236,15 +241,19 @@ function thumb(o) {
   for (let y = 0; y < 256; y++) for (let i = 0; i < 256; i++) { const a = ((255 - y) * 256 + i) * 4, b = (y * 256 + i) * 4; im.data[b] = enc(buf[a]); im.data[b + 1] = enc(buf[a + 1]); im.data[b + 2] = enc(buf[a + 2]); im.data[b + 3] = buf[a + 3]; }
   x.putImageData(im, 0, 0); return (thumbs[key] = c.toDataURL());
 }
+let page=0;
+const pageMax=Math.ceil(Catalog.eggOrder.length/3)-1;
 function openMenu(id, arg) {
+  const eggs=Catalog.eggOrder.slice(page*3,page*3+3);
+  const pager=`<div class="pager">${[-5,-1,0,1,5].map(i=>i===0?`<b>Eier ${page*3+1} – ${page*3+eggs.length} / 100</b>`:`<button class="alt" data-turn="${i}" ${page+i<0||page+i>pageMax?"disabled":""}>${i===1?"›":i===-1?"‹":i>0?"+5":"−5"}</button>`).join("")}</div>`;
   const p = view.profile, scroll = menu === id && P.firstElementChild ? P.firstElementChild.scrollTop : 0;
   let html = ""; $("#toast").classList.remove("on");
-  if (id === "eggs") html = `<div class="card">${head("Wähle ein Ei")}<div class="eggs">${Catalog.eggOrder.map((egg) => {
+  if (id === "eggs") html = `<div class="card">${head("Wähle ein Ei")}${pager}<div class="eggs">${eggs.map((egg) => {
     const E = Catalog.eggs[egg], v = view.eggs[egg]; if (selected.egg !== egg) selected[egg] ??= v.maxDepth; const d = Math.min(selected[egg] ?? v.maxDepth, v.maxDepth);
     const gold = Rules.get("goldReward")(egg, d)[0], cores = Rules.get("coreReward")(d)[0];
     return `<div class="egg" style="background:#${E.dark}"><img src="${thumb({ egg, boss: true })}" alt=""><h3>${E.name}</h3><div>${E.place}<br>Boss: ${E.boss}</div>${v.open ? `<div class="step"><button class="alt" data-depth="${egg}:${d - 1}" ${d <= 1 ? "disabled" : ""} aria-label="Tiefe verringern">−</button><span>Tiefe ${d}<br><small>offen bis ${v.maxDepth}</small></span><button class="alt" data-depth="${egg}:${d + 1}" ${d >= v.maxDepth ? "disabled" : ""} aria-label="Tiefe erhöhen">+</button></div><div>${num(gold)} Gold • ${cores} ${cores > 1 ? "Kerne" : "Kern"}</div><button data-start="${egg}:${d}">Betreten</button>` : `<div>🔒 ${v.why}</div>`}</div>`;
   }).join("")}</div></div>`;
-  else if (id === "forms") html = `<div class="card">${head(`Sammlung ${Object.keys(p.forms).length} von 12`)}<div class="grid">${Catalog.formOrder.map((f) => {
+  else if (id === "forms") html = `<div class="card">${head(`Sammlung ${Object.keys(p.forms).length} von 500`)}${pager}<div class="grid">${Catalog.formOrder.slice(page*15,page*15+15).map((f) => {
     const F = Catalog.forms[f], own = p.forms[f];
     return own ? `<button class="form ${p.equippedFormId === f ? "sel" : ""}" data-form="${f}"><img src="${thumb({ form: f, recipe: p.equippedBodyByForm[f] })}" alt="">${F.name}<small>Stufe ${own.level} • ${own.shards} Splitter${p.equippedFormId === f ? "<br>Ausgerüstet" : ""}</small></button>` : `<div class="form"><img src="${thumb({ form: f, dark: true })}" alt="">Unentdeckt<small>${F.hint}</small></div>`;
   }).join("")}</div></div>`;
@@ -255,10 +264,17 @@ function openMenu(id, arg) {
     <p>Stufe ${own.level} • Schaden ${5 + 2 * (own.level - 1)}${max ? "" : ` → ${5 + 2 * own.level}`}</p>${max ? `<p class="sub">Höchststufe. Überschüssige Splitter: ${own.shards}</p>` : `<p class="sub">${own.shards} von ${s} Splittern • ${num(p.gold)} von ${g} Gold</p><div class="meter"><i style="width:${Math.min(100, own.shards / s * 100)}%"></i></div>`}
     <div class="row"><button data-equip="${arg}" ${p.equippedFormId === arg ? "disabled" : ""}>${p.equippedFormId === arg ? "Ausgerüstet" : "Ausrüsten"}</button>${max ? `<button class="alt" data-buy="Convert:${arg}" ${own.shards < 5 ? "disabled" : ""}>5 Splitter → 50 Gold</button>` : `<button class="alt" data-buy="Upgrade:${arg}" ${own.shards < s || p.gold < g ? "disabled" : ""}>Verbessern (${g} Gold)</button>`}</div>
     ${known.length ? `<p style="margin-top:14px">Körper wechseln (kostenlos)</p><div class="row"><button class="${rec ? "alt" : ""}" data-set="${arg}|">Original</button>${known.map((r) => `<button class="${rec === r ? "" : "alt"}" data-set="${arg}|${r}">${recipeName(r)}</button>`).join("")}</div>` : ""}</div></div></div>`;
-  } else if (id === "forge") html = `<div class="card">${head("Schmiede")}${!view.forgeOpen ? `<p>Hier schmiedest du Körperteile um, zum Beispiel einen Glutwächter mit Frostflügeln.</p><p><b>Öffnet nach deinem ersten Sieg im Frost-Ei.</b></p>` : `<p>Ein Rezept kostet 3 Kerne und 200 Gold und bleibt für immer. Du hast ${num(p.gold)} Gold.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${Catalog.eggOrder.flatMap((egg) => ["wings", "armor"].map((b) => {
+  } else if (id === "forge") html = `<div class="card">${head("Schmiede")}${view.forgeOpen?pager:""}${!view.forgeOpen ? `<p>Hier schmiedest du Körperteile um, zum Beispiel einen Glutwächter mit Frostflügeln.</p><p><b>Öffnet nach deinem ersten Sieg im Frost-Ei.</b></p>` : `<p>Ein Rezept kostet 3 Kerne und 200 Gold und bleibt für immer. Du hast ${num(p.gold)} Gold.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${eggs.flatMap((egg) => ["wings", "armor"].map((b) => {
     const r = egg + ":" + b, own = p.knownRecipes[r], found = Object.keys(p.forms).some((f) => Catalog.forms[f].egg === egg && Catalog.forms[f].body === b), E = Catalog.eggs[egg];
     return `<div class="form"><img src="${thumb({ egg, body: b, dark: !found })}" alt="">${recipeName(r)}<small>${Catalog.bodies[b].effect}</small><small>${own ? "Geschmiedet. In der Sammlung anlegen." : found ? `${Math.min(p.coresByEgg[egg], 3)} von 3 ${E.core}en` : `Entdecke zuerst eine ${E.short}-Form mit ${Catalog.bodies[b].name}`}</small>${own || !found ? "" : `<button style="margin-top:6px" data-buy="Forge:${r}" ${p.coresByEgg[egg] < 3 || p.gold < 200 ? "disabled" : ""}>Schmieden</button>`}</div>`;
   })).join("")}</div>`}</div>`;
+  else if (id === "shop") {
+    const id0=p.equippedFormId||"glut_a", found=Object.keys(p.forms).length;
+    html=`<div class="card"><div class="shopintro">${head("Begleiterfarben")}<p>Nur Optik · Alle Eier und Kräfte sind erspielbar.</p><p class="sub">Handy-Demo · keine echten Käufe</p></div><div class="paintgrid">${Shop.order.map(key=>{
+      const a=Shop.items[key], paid=a.passId!=null, can=!paid&&found>=a.need;
+      return `<div class="paint"><img alt="" src="${thumb({form:id0,recipe:p.equippedBodyByForm[id0],paint:key})}"><h3>${a.name}</h3><div>${paid?"Einmaliger Pass":a.need?"Ab "+a.need+" Formen":"Kostenlos"}</div><button data-paint="${key}" ${!can||view.paint===key?"disabled":""}>${paid?"Nur Vorschau":!can?"Gesperrt":view.paint===key?"Angelegt":"Anlegen"}</button></div>`;
+    }).join("")}</div></div>`;
+  }
   else if (id === "settings") html = `<div class="card slim">${head("Optionen")}${[["shake", "Kamerawackeln"], ["reduced", "Reduzierte Effekte"], ["bigText", "Große Schrift"]].map(([k, n]) => `<div class="head"><span>${n}</span><button class="${p.settings[k] ? "" : "alt"}" data-setting="${k}">${p.settings[k] ? "An" : "Aus"}</button></div>`).join("")}<div class="head"><span>FPS anzeigen</span><button class="${fpsOn ? "" : "alt"}" data-do="fps">${fpsOn ? "An" : "Aus"}</button></div><div class="head"><span>Spielstand der Vorschau löschen</span><button class="alt" data-do="wipe">${arg === "sure" ? "Wirklich löschen" : "Löschen"}</button></div></div>`;
   panel(html); menu = id; menuArg = arg; if (P.firstElementChild) P.firstElementChild.scrollTop = scroll;
 }
@@ -267,7 +283,9 @@ let fpsOn = false;
 document.addEventListener("click", (ev) => {
   const b = ev.target.closest("button"); if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.open) openMenu(d.open); else if ("close" in d) { closePanel(); endHatch(); }
+  if(d.turn){page=Math.max(0,Math.min(pageMax,page+Number(d.turn)));openMenu(menu);P.firstElementChild.scrollTop=0;}
+  else if(d.paint) send({k:"Paint",key:d.paint});
+  else if (d.open) openMenu(d.open); else if ("close" in d) { closePanel(); endHatch(); }
   else if (d.form) openMenu("form", d.form); else if (d.start) { const [e, n] = d.start.split(":"); start(e, +n); }
   else if (d.depth) { const [e, n] = d.depth.split(":"); selected[e] = +n; openMenu("eggs"); }
   else if (d.equip) { buy({ k: "Equip", form: d.equip }); flush(); if (result && !menu) { toast(Catalog.forms[d.equip].name + " begleitet dich jetzt"); showResult(); } }
@@ -281,7 +299,7 @@ document.addEventListener("click", (ev) => {
   else if (b.id === "enter") { const e = nearEgg() ?? selected.egg; start(e, Math.min(selected[e] ?? view.eggs[e].maxDepth, view.eggs[e].maxDepth)); }
   else if (b.id === "abort") send({ k: "Abort" }); else if (b.id === "skip") { hatch.t = 9; stepHatch(0); }
 });
-const nearEgg = () => Catalog.eggOrder.find((e) => { const o = LOB.eggs[e]; return Math.hypot(me.x - o.x, me.z - o.z) < o.w * 0.62 + 9; });
+const nearEgg = () => Catalog.portals.find((e) => { const o = LOB.eggs[e]; return Math.hypot(me.x - o.x, me.z - o.z) < o.w * 0.62 + 9; });
 
 // ---------- Eingabe ----------
 const input = { x: 0, y: 0, stick: null, cam: null, atk: false, keys: new Set() };
@@ -357,9 +375,9 @@ function lobbyFree(x, z) {
 let fadeAt = -9; const fade = () => { fadeAt = T; $("#fade").style.transition = "none"; $("#fade").style.opacity = 1; };
 const turn = (a, b, k) => a + (((b - a + Math.PI * 3) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * Math.min(1, k);
 function updateMate() {
-  const p = view.profile, id = p.equippedFormId, rec = p.equippedBodyByForm[id] || "", key = id + "|" + rec;
+  const p = view.profile, id = p.equippedFormId, rec = p.equippedBodyByForm[id] || "", key = id + "|" + rec+"|"+view.paint;
   if (key === mateKey) return; mateKey = key; mate?.dispose(); mate = null;
-  if (!id) return; const f = Catalog.forms[id]; mate = buildModel(spec("beast", { egg: f.egg, heart: f.heart, body: rec ? rec.split(":")[1] : f.body, style: rec ? rec.split(":")[0] : f.egg })); mate.root.scale.setScalar(0.95); scene.add(mate.root);
+  if (!id) return; const f = Catalog.forms[id]; mate = buildModel(spec("beast", { egg: f.egg, heart: f.heart, paint:view.paint, body: rec ? rec.split(":")[1] : f.body, style: rec ? rec.split(":")[0] : f.egg })); mate.root.scale.setScalar(0.95); scene.add(mate.root);
 }
 function stepMe(dt) {
   const [wx, wz] = canPlay() && !hatch && snap?.sub !== "decision" ? wish() : [0, 0], w = Math.hypot(wx, wz), sp = Config.player.walkSpeed;

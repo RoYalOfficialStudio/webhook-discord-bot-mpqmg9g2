@@ -38,7 +38,7 @@ function World.buildLobby()
 	spawn.Neutral, spawn.Duration = true, 0
 	spawn.CFrame = CFrame.new(at[1], 0.6, at[3])
 	spawn.Parent = model
-	for _, egg in ipairs(Catalog.eggOrder) do
+	for _, egg in ipairs(Catalog.portals) do
 		local o = Scenes.lobby.eggs[egg]
 		local anchor = wall(model, Vector3.new(1, 1, 1), Vector3.new(o.x, 4.5, o.z + o.w * 0.62 + 1))
 		anchor.Name, anchor.CanCollide = "Prompt_" .. egg, false
@@ -100,7 +100,8 @@ end
 function World.closeArena(slot)
 	local a = arenas[slot] and arenas[slot].active
 	if a ~= nil then
-		a.model.Parent = nil
+		a.model:Destroy()
+  arenas[slot] = {}
 		arenas[slot].active = nil
 	end
 end

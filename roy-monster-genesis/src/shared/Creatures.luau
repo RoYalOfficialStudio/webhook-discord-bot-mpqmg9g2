@@ -1,6 +1,7 @@
 --!nonstrict
 -- Eigene Modelle: drei Grundwesen mit Körper- und Herzteilen, Gegner, Kristall, Ei-Schale, Held.
 local Spec = require(script.Parent.Spec)
+local Shop=require(script.Parent.Shop)
 local Creatures = {}
 
 local P = {
@@ -8,6 +9,13 @@ local P = {
 	frost = { skin = "CFE6F5", deep = "7FA8CC", belly = "F6FCFF", horn = "8BE6FF", glow = "5FD8FF", eye = "2FA8FF", claw = "41627F" },
 	shadow = { skin = "6A53AE", deep = "40306F", belly = "A48AE0", horn = "EADFB4", glow = "D08BFF", eye = "F6E58C", claw = "161028" },
 }
+local Catalog = require(script.Parent.Catalog)
+for _,id in ipairs(Catalog.eggOrder) do
+ local e=Catalog.eggs[id]
+ if e.index>3 then
+  P[id]={skin=e.skin, deep=e.dark, belly=e.accent, horn=e.accent, glow=e.color, eye="FFEDA4", claw=e.slate}
+ end
+end
 Creatures.palette = P
 
 local function eyes(b, x, y, z, size, p, boss)
@@ -37,7 +45,7 @@ local function legs(b, p, o)
 end
 
 local function dragon(b, boss)
-	local p = P.glut
+	local p = P[b.variant]
 	b:joint("body", "root", 0, 1.62, 0)
 	b:add("body", "Ball", 1.55, 1.42, 2.4, 0, 0, 0.1, p.skin)
 	b:add("body", "Ball", 1.42, 1.5, 1.35, 0, 0.12, -0.72, p.skin)
@@ -78,7 +86,7 @@ local function dragon(b, boss)
 end
 
 local function wolf(b, boss)
-	local p = P.frost
+	local p = P[b.variant]
 	b:joint("body", "root", 0, 1.85, 0)
 	b:add("body", "Ball", 1.2, 1.2, 2.5, 0, 0, 0.12, p.skin)
 	b:add("body", "Ball", 1.42, 1.55, 1.35, 0, 0.1, -0.72, p.belly)
@@ -117,7 +125,7 @@ local function wolf(b, boss)
 end
 
 local function manticore(b, boss)
-	local p = P.shadow
+	local p = P[b.variant]
 	b:joint("body", "root", 0, 1.7, 0)
 	b:add("body", "Ball", 1.36, 1.3, 2.4, 0, 0, 0.1, p.skin)
 	b:add("body", "Ball", 1.5, 1.5, 1.3, 0, 0.1, -0.7, p.skin)
@@ -230,7 +238,13 @@ end
 
 local function heart(b, kind, y, z)
 	b:joint("heart", "body", 0, y, z)
-	if kind == "vital" then
+	if kind == "echo" then
+  for i=0,5 do
+   local a=math.rad(i*60)
+   b:add("heart","Block",0.31,0.31,0.31,math.cos(a)*0.46,math.sin(a)*0.46,0,"7FFFE0","Neon",0,45,i*60)
+  end
+  b:add("heart","Ball",0.4,0.4,0.4,0,0,0,"FFF1A3","Neon")
+ elseif kind == "vital" then
 		b:add("heart", "Ball", 0.5, 0.5, 0.5, 0, 0, 0, "FF5C7A", "Neon", 0, 0, 0, { glow = true })
 		for i = 0, 5 do
 			local a = i / 6 * math.pi * 2
@@ -255,19 +269,53 @@ local builders = { glut = dragon, frost = wolf, shadow = manticore }
 function Creatures.beast(o)
 	local b = Spec.new()
 	b.kind = "beast"
-	b.egg = o.egg
+	local e=Catalog.eggs[o.egg]
+ b.variant=o.egg
+ b.egg=e.family
 	b.boss = o.boss == true
-	builders[o.egg](b, o.boss)
-	local style = o.style or o.egg
+	builders[e.family](b, o.boss)
+ if e.index>3 then
+  local t=e.crest
+  if t%3==0 then
+   for k=-2,2 do b:shard("head",0.19,0.6+0.07*t-math.abs(k)*0.13,k*0.25,0.46,-0.2,e.accent,"Metal",14,0,-k*12) end
+  elseif t%3==1 then
+   for sign=-1,1,2 do
+    for j=0,2 do b:shard("head",0.16,0.62+0.08*t,sign*0.55,0.15+j*0.15,0.14*j,e.accent,"SmoothPlastic",24+j*12,0,-sign*(72-16*j)) end
+   end
+  else
+   for k=0,7 do
+    local a=math.rad(k*45)
+    b:add("head","Block",0.36,0.12,0.18,math.sin(a)*0.74,1.08+0.05*t,math.cos(a)*0.74,e.accent,"Neon",0,k*45,0)
+   end
+  end
+  b:pair("head","Wedge",0.29,0.3,0.66,0.51,0.28,-0.46,e.color,"Metal",0,15,12)
+ end
+ local start=#b.parts+1
+	local donor=Catalog.eggs[o.style or o.egg]
+ local style=donor.family
 	if o.boss then
-		wings(b, o.egg, 0.55, 0)
-		armor(b, o.egg, 0.62, 0.15)
+		wings(b, e.family, 0.55, 0)
+		armor(b, e.family, 0.62, 0.15)
 	elseif o.body == "wings" then
 		wings(b, style, 0.5, -0.1)
 	elseif o.body == "armor" then
 		armor(b, style, 0.62, 0.1)
 	end
-	if o.heart ~= nil and not o.boss then
+	if donor.index>3 then
+  for i=start,#b.parts do
+   local part=b.parts[i]
+   part.c=if part.m=="Neon" then donor.color elseif i%3==1 then donor.accent else donor.skin
+  end
+ end
+ local paint=Shop.items[o.paint or "original"]
+ if paint and paint.base and not o.boss then
+  for i,part in ipairs(b.parts) do
+   if part.c~="1A0F14" and part.c~="FFFFFF" then
+    part.c=if part.m=="Neon" then paint.gem elseif i%4==0 or i>=start then paint.trim else paint.base
+   end
+  end
+ end
+ if o.heart ~= nil and not o.boss then
 		heart(b, o.heart, if o.body == "armor" then 2.05 else 1.45, 0.75)
 	end
 	return b
@@ -275,8 +323,9 @@ end
 
 function Creatures.minion(egg)
 	local b = Spec.new()
-	b.kind, b.egg = "minion", egg
-	local p = P[egg]
+	b.kind, b.egg = "minion", Catalog.eggs[egg].family
+ local p = P[egg]
+ egg=b.egg
 	if egg == "glut" then
 		b:joint("body", "root", 0, 1.55, 0)
 		b:add("body", "Ball", 2, 1.9, 1.85, 0, 0, 0, "6B515B", "Basalt")
@@ -352,7 +401,8 @@ end
 -- Eierschale aus Platten. groups = Zahl der Bruchstücke (0 = unbeweglich), rift = Öffnung in Grad.
 function Creatures.shellInto(b, joint, egg, cx, cy, cz, w, h, rows, cols, rift, groups, facing)
 	local colors = { glut = { "6A4A52", "7C5556", "8F6258" }, frost = { "8DB8D6", "B4D8EC", "D9F0FB" }, shadow = { "55429A", "6A52B4", "8268CC" } }
-	local set, p = colors[egg], P[egg]
+	local p = P[egg]
+ local set=colors[egg] or {p.skin,p.deep,p.horn}
 	facing = facing or 180
 	for i = 1, rows do
 		local t0 = -1 + (i - 0.5) / rows * 2

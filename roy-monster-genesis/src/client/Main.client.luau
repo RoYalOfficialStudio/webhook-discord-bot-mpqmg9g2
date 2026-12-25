@@ -71,7 +71,7 @@ local function setMood(id)
 end
 setMood("lobby")
 
-for _, egg in ipairs(Catalog.eggOrder) do
+for _, egg in ipairs(Catalog.portals) do
 	local o = Scenes.lobby.eggs[egg]
 	local r = rig(Creatures.beast({ egg = egg, boss = true }), { scale = o.boss })
 	r.at = CFrame.new(o.x, o.y - o.boss * 2.6, o.z - o.w * 0.05) * CFrame.Angles(0, math.pi, 0)
@@ -428,7 +428,7 @@ local function stepMate(player, dt)
 			return
 		end
 		local body, style = FormRules.effectiveBody(form.id, parts[2])
-		mate = { key = key, rig = rig(Creatures.beast({ egg = form.egg, heart = form.heart, body = body, style = style }), { scale = 0.95, lights = player == localPlayer }), pos = root.Position, yaw = 0, bite = 1, move = 0, floor = root.Position.Y - 3 }
+		mate = { key = key, rig = rig(Creatures.beast({ egg = form.egg, heart = form.heart, body = body, style = style, paint=parts[3] }), { scale = 0.95, lights = player == localPlayer }), pos = root.Position, yaw = 0, bite = 1, move = 0, floor = root.Position.Y - 3 }
 		mates[player] = mate
 	end
 	local camera = Workspace.CurrentCamera
@@ -556,7 +556,7 @@ local function lobbyEgg()
 	if root == nil then
 		return nil
 	end
-	for _, egg in ipairs(Catalog.eggOrder) do
+	for _, egg in ipairs(Catalog.portals) do
 		local o = Scenes.lobby.eggs[egg]
 		if math.sqrt((root.Position.X - o.x) ^ 2 + (root.Position.Z - o.z) ^ 2) < o.w * 0.62 + 9 then
 			return egg

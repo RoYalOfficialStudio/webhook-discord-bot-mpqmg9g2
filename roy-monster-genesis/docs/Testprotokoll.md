@@ -1,54 +1,17 @@
-# Testprotokoll M6
+# M7 · Prüfstand und offene Tests
 
-Drei getrennte Teile. Nur Teil 1 und 2 wurden durchgeführt. Studio und Galaxy A55 sind offen.
+- Rojo 7.8.1 hat die Place-Datei gebaut. Lune 0.11.2 hat die Skripte aus dieser Datei geladen. 38 Prüfungen bestanden, Details in testprotokoll-automatisch.txt. Roblox-Dienste, Spieler und Zahlungsereignisse wurden simuliert.
+- 100 Eier, 500 Form-IDs mit eindeutigen Namen, 200 Rezepte, 100 generierte Arenen sowie Boss-, Ei- und Begleitermodelle geprüft. Alle 100 Kämpfe auf Tiefe 1 mit Stufe-10-Begleiter gewonnen.
+- Separater Lauf über alle 2.000 Kombinationen aus Ei und Tiefe, davon 1.370 Siege und 630 Niederlagen. Die Testfigur startete mit Donnerhorn auf Stufe 10 und freigeschalteten Tiefen. Das prüft den Ablauf. Eine Messung menschlicher Schwierigkeit oder Spielzeit steht aus.
+- Sieben Vergleichspartien in Luau und der übersetzten Browserlogik lieferten 12.271 identische Protokollzeilen. Die ursprünglichen drei Eier sind in diesen Vergleichspartien vertreten.
+- Chromium mit simulierter Touch-Eingabe bei 915 × 412 und 390 × 844. Shop öffnen und Waldlicht anlegen, zur letzten Eierseite wechseln, Sammlung und Glut-Kampf öffnen. Bewegung, gleichzeitiger Angriff und Ausweichen im gesonderten Touchtest. Keine erfassten Seitenfehler. Die Offline-Vorschau ist eine eigene Browserdarstellung mit lokaler Speicherung.
+- Simulierter Marktplatz mit Testpreis und Test-ID im Testcode. Geprüft wurden Preisabruf, aktiver Klick, Abbruch, falsche ID, fehlender Besitz und bestätigter Besitz. Die Pass-IDs im gelieferten Spiel sind 0.
 
-## 1. Automatische Prüfung der Roblox-Skripte – durchgeführt
+## Noch in Roblox und auf dem Galaxy A55 prüfen
 
-Umgebung: Lune unter Linux mit den Skripten aus der fertigen Place-Datei. Roblox-Dienste sind nachgebaut. Das ist **kein** Studio-Test.
-
-Ergebnis: 32 bestanden, 0 fehlgeschlagen (Einzelzeilen in `testprotokoll-automatisch.txt`). Die statische Prüfung mit den Roblox-Typdefinitionen meldet nichts.
-
-| Test | Ergebnis |
-|---|---|
-| T01–T10, T12 | bestanden |
-| 60 Runs hintereinander | keine Rückstände, 60 von 60 Siege des Testbots |
-| 20 Runden mit echtem Clientskript | keine Rückstände bei Wesen und Oberfläche |
-| Tiefen 1–20, alle Eier | kein Fehler. Höchster Botsieg: Glut 18, Frost 20, Schatten 19 |
-
-## 2. Vorschau im Browser – durchgeführt
-
-Umgebung: Chromium mit nachgestelltem Handy und Software-Grafik. Das ist **kein** Test auf einem echten Handy.
-
-| Prüfung | Ergebnis |
-|---|---|
-| Regeln in Vorschau und Roblox-Code | identisch über 12.271 Protokollzeilen in 7 Runs |
-| Alle drei Eier, Schlüpfen, Sammlung, Schmiede, Frostflügel | durchgespielt bei 915×412. Menüs angetippt, Figur im Kampf vom Bot gelenkt |
-| Laufen, Angriff während des Laufens, Ausweichen, Kamera per Touch | funktioniert bei 640×360, 780×360, 915×412, 412×915, 1280×800 |
-| Bedienelemente im Kampf außerhalb des Bildschirms | keine in diesen fünf Formaten |
-| Ohne Internet starten, neu laden | läuft, Spielstand bleibt |
-
-T11 (nur mit Touch vom Start bis zum zweiten Run) ist damit in Teilen geprüft. Vollständig bestätigt ihn erst ein Mensch am Gerät.
-
-## 3a. Studio – OFFEN
-
-- [ ] Place öffnet ohne Fehlermeldung, Ausgabefenster bleibt ohne rote Zeilen
-- [ ] Insel, drei Arenen und alle Figuren sehen richtig aus
-- [ ] Glut-Run bis zum Schlüpfen, danach „Noch ein Ei“
-- [ ] Aufgeben und Tod geben keinen Fund
-- [ ] Zwei Testspieler gleichzeitig (Test → Server und Clients)
-- [ ] Geräteemulator quer und hoch: nichts überlappt
-- [ ] DataStore-Test laut Kurzanleitung: verlassen, beitreten, Bestand gleich
-
-## 3b. Galaxy A55 – OFFEN
-
-- [ ] Vom Start bis zum zweiten Run nur mit Touch
-- [ ] FPS im Bosskampf aller drei Eier (Ziel: stabil 30): Glut ___ Frost ___ Schatten ___
-- [ ] Mit „Reduzierte Effekte“: ___
-- [ ] Nach zehn Runs noch flüssig, Handy nicht auffällig heiß
-- [ ] Texte lesbar, Knöpfe gut erreichbar
-- [ ] Dauer eines Runs (Ziel des Konzepts: 2 bis 5 Minuten): ___
-
-## Offene Punkte
-
-- **Runs sind wahrscheinlich zu kurz.** Der Testbot braucht 33 bis 58 Sekunden reine Kampfzeit. Menschen brauchen länger, das Ziel von 2 bis 5 Minuten ist aber fraglich. Es gelten die Startwerte des Konzepts. Stellschraube: `boss.health`, `minion.health` und `waves` in `Config.luau`.
-- Echte DataStore-Zugriffe, echte Netzwerkverzögerung und Roblox-Darstellung sind ungeprüft.
+- [ ] In Studio die drei Grundtypen und spätere Eier öffnen. Altäre, Kristallentscheidung und Wiederholung per Touch prüfen.
+- [ ] Zwei bis sechs Testspieler in getrennten Arenen. Nach Verlassen des Servers wieder beitreten und Bestand kontrollieren.
+- [ ] In einem privaten Testerlebnis mit getrenntem Testdatenspeicher Speichern und Laden prüfen.
+- [ ] Auf dem A55 Lesbarkeit, Kamera, FPS und Wärme nach zehn Runden messen. Die Browserwerte sagen nichts über die Roblox-FPS aus.
+- [ ] Die Ursprungsrunden waren beim Bot mit 33 bis 58 Sekunden kürzer als das Ziel von zwei bis fünf Minuten. Erst Spielerzeiten messen, dann Werte ändern.
+- [ ] Vor dem Freischalten echter Käufe den Ablauf aus Entscheidungen.md mit den eigenen Roblox-Pässen prüfen.

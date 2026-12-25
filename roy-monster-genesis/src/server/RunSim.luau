@@ -237,7 +237,9 @@ function RunSim:damageEnemy(e: any, amount: number, by: string, crit: boolean)
 	elseif e.kind == "crystal" then
 		self.crystalsDestroyed += 1
 		self:emit({ k = "crystal", n = self.crystalsDestroyed })
-		if self.sub == "hunt" and self.crystalsDestroyed >= Config.crystal.count then
+		if self.sub == "hunt" and self.body=="wings" and self.depth>=2 and self.crystalsDestroyed==1 then
+   self:reachThreshold()
+  elseif self.sub == "hunt" and self.crystalsDestroyed >= Config.crystal.count then
 			self:startFinal()
 		end
 	else
@@ -427,7 +429,7 @@ function RunSim:stepMinion(e: any, dt: number)
 		if self.t < e.actAt + e.actFor then
 			return
 		end
-		if e.act == "strike" and self.egg == "shadow" then
+		if e.act == "strike" and Catalog.eggs[self.egg].family == "shadow" then
 			-- Der Schattenkauz wechselt nach jedem Angriff die Seite.
 			local a = self:random() * math.pi * 2
 			local tx, tz = p.x + math.cos(a) * 9, p.z + math.sin(a) * 9
@@ -442,7 +444,7 @@ function RunSim:stepMinion(e: any, dt: number)
 	if d <= M.reach and self.t >= e.nextAttack then
 		e.nextAttack = self.t + M.interval
 		e.act, e.actAt, e.actFor = "windup", self.t, M.warning
-		if self.egg == "frost" then
+		if Catalog.eggs[self.egg].family == "frost" then
 			self:telegraph({ shape = "line", x = e.x, z = e.z, dx = nx, dz = nz, len = 10, half = 1.8, warn = M.warning, owner = e.id, damage = M.damage })
 		else
 			self:telegraph({ shape = "circle", x = p.x, z = p.z, r = M.hitRadius, warn = M.warning, owner = e.id, damage = M.damage })
@@ -482,7 +484,13 @@ function RunSim:bossAttack()
 	local first = b.pattern % 2 == 1
 	local varied, hard = self.depth >= Config.depth.patternFrom, self.depth >= Config.depth.patternHardFrom
 	local w = B.warning
-	if self.egg == "glut" then
+ local crest = Catalog.eggs[self.egg].crest
+ if crest > 0 and b.pattern % 3 == 0 then
+  local a = math.rad(crest*36)
+  local ox,oz=math.cos(a)*8,math.sin(a)*8
+  self:telegraph({shape="circle",x=p.x+ox,z=p.z+oz,r=5,warn=w+0.35,owner=b.id,damage=B.circleDamage})
+ end
+	if Catalog.eggs[self.egg].family == "glut" then
 		if first then
 			b.move = "slam"
 			self:telegraph({ shape = "circle", x = p.x, z = p.z, r = 7, warn = w, owner = b.id, damage = B.circleDamage })
@@ -498,7 +506,7 @@ function RunSim:bossAttack()
 				self:telegraph({ shape = "circle", x = p.x, z = p.z, r = 6, warn = w + 0.8, owner = b.id, damage = B.circleDamage })
 			end
 		end
-	elseif self.egg == "frost" then
+	elseif Catalog.eggs[self.egg].family == "frost" then
 		if first then
 			b.move = "leap"
 			local len = math.min(30, d + 9)

@@ -30,6 +30,10 @@ ArenaLayout.byEgg = {
 	},
 } :: { [string]: any }
 
+local Catalog = require(script.Parent.Catalog)
+for _,id in ipairs(Catalog.eggOrder) do
+ ArenaLayout.byEgg[id] = ArenaLayout.byEgg[Catalog.eggs[id].family]
+end
 ArenaLayout.spawn = { 0, 7 }
 
 -- gates[1], gates[2]: true bedeutet offen

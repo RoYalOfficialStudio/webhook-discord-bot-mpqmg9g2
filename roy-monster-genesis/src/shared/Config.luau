@@ -1,7 +1,7 @@
 --!strict
 -- Alle Spielwerte an einer Stelle. Quelle: Konzept Abschnitte 05 und 06.
 local Config = {
-	version = "M6",
+	version = "M7",
 	schemaVersion = 2,
 
 	player = {
