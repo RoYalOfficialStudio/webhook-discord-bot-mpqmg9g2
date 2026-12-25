@@ -1,0 +1,29 @@
+{
+  "name": "RoY Monster Genesis",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$properties": { "CameraMaxZoomDistance": 34, "CameraMinZoomDistance": 8, "CharacterWalkSpeed": 16 },
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -400 }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.36, 0.33, 0.46], "OutdoorAmbient": [0.44, 0.4, 0.55],
+        "Brightness": 2.2, "ClockTime": 17.4, "GlobalShadows": true, "EnvironmentDiffuseScale": 0.6, "EnvironmentSpecularScale": 0.4
+      }
+    },
+    "Players": { "$properties": { "CharacterAutoLoads": true } }
+  }
+}

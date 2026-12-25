@@ -1,0 +1,3 @@
+dist/digest-*.txt
+node_modules/
+preview/build/
