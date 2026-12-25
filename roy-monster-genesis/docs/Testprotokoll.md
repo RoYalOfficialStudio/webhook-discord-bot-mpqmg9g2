@@ -5,7 +5,7 @@ M7 wurde aus der Weiterarbeitsdatei neu aufgebaut und unabhängig geprüft: 38 v
 | Korrektur | Prüfung |
 |---|---|
 | Kaufbestätigung fragt bis zu achtmal nach und meldet sich, falls Roblox den Besitz noch nicht kennt | simuliert mit verzögerter Bestätigung |
-| 17 Eier sprachlich berichtigt (Perlenwolf statt Perlewolf), „den Moosdrachen“ im Ziel, doppelter Bossname Nachtmantikor, „Glutkernkern“ | automatischer Test, Bestiarium neu erzeugt. IDs unverändert |
+| 16 Einamen sprachlich berichtigt (Perlenwolf statt Perlewolf), „den Moosdrachen“ im Ziel, doppelter Bossname Nachtmantikor, „Glutkernkern“ | automatischer Test, Bestiarium neu erzeugt. IDs unverändert |
 | Mantikor-Mähne nimmt die Farbe des Eis an | Bildkontrolle |
 | Eier, Sammlung und Schmiede öffnen beim weitesten freien Ei | automatischer Test und Vorschau |
 | Statische Prüfung wieder in `tools/check.sh`, alles läuft nebeneinander | fehlerfrei |

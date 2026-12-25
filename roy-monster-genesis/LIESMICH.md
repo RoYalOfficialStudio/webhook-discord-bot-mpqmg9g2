@@ -1,6 +1,6 @@
 # RoY Monster Genesis – Kurzanleitung
 
-Stand M7. 100 Eier, 500 Begleiterformen, 20 Tiefen pro Ei und ein rein kosmetischer Shop. Drei Grundmodelle mit Varianten. Die Robux-Angebote sind deaktiviert, bis eigene Pass-IDs eingetragen sind.
+Stand M7.1. 100 Eier, 500 Begleiterformen, 20 Tiefen pro Ei und ein rein kosmetischer Shop. Drei Grundmodelle mit Varianten. Die Robux-Angebote sind deaktiviert, bis eigene Pass-IDs eingetragen sind.
 
 **Start am Handy** Öffne die HTML-Datei in einem Browser mit WebGL. „Eier“ öffnet den Katalog. „Shop“ zeigt Begleiterfarben. Spiele das Glut-Ei zweimal und wähle beim zweiten Run Tiefe 2, Flügel und genau einen zerstörten Kristall für die Glutkrone.
 
