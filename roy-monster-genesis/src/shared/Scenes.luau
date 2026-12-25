@@ -328,8 +328,15 @@ function Scenes.buildArena(egg)
 			b:add("root", "Block", 2.3, 6.6 - math.abs(k) * 0.7, 0.6, k * 2.75, 3 - math.abs(k) * 0.35, z, if k % 2 == 0 then T.glow else T.light, "Neon", 0, 0, 0, { t = 0.25, gate = i })
 		end
 	end
-	for _, p in ipairs(L.pillars) do
+	for i, p in ipairs(L.pillars) do
+		local first = #b.parts + 1
 		pillar(b, egg, T, p[1], p[2], p[3])
+		-- Kennzeichnung, damit die Kamera verdeckende Säulen ausblenden kann
+		for k = first, #b.parts do
+			if b.parts[k].sy > 0.3 then
+				b.parts[k].pillar = i
+			end
+		end
 	end
 	-- Altäre: links Flügel, rechts Panzer
 	for i, a in ipairs(L.altars) do

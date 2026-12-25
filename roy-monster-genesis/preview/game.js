@@ -411,7 +411,14 @@ function stepCam(dt) {
   if (hatch) { const a = 0.75 + Math.sin(hatch.t * 0.4) * 0.12; [lx, ly, lz] = [LOB.nest[0], 3.4, LOB.nest[2]]; const d = innerWidth < innerHeight ? 17 : 12; px = lx - Math.sin(a) * d * 0.9; py = 6.5; pz = lz + Math.cos(a) * d; if (hatch.shown && innerWidth > innerHeight) ly += 0; }
   else {
     let d = innerWidth < innerHeight ? 23 : look.dist; const c = Math.cos(look.pitch), sx = Math.sin(look.yaw) * c, sz = Math.cos(look.yaw) * c;
-    if (run) for (const p of LAY.byEgg[run.egg].pillars) { const ax = p[0] - me.x, az = p[1] - me.z, l = Math.hypot(sx, sz), u = (ax * sx + az * sz) / (l * l); if (u > 0 && u < d + 3) { const off = Math.hypot(ax - sx * u, az - sz * u); if (off < p[2] + 0.8) d = Math.max(6, Math.min(d, u - p[2] - 1)); } }
+    if (run) {
+      const blocks = (x, z, r) => { const ax = x - me.x, az = z - me.z, l = Math.hypot(sx, sz), u = (ax * sx + az * sz) / (l * l); return u > 0 && u < d + r && Math.hypot(ax - sx * u, az - sz * u) < r + 1.4; };
+      LAY.byEgg[run.egg].pillars.forEach((p, i) => places[run.egg].userData.pillars[i](blocks(p[0], p[1], p[2]) ? 0.16 : 1, dt));
+      let boss = null; for (const e of ents.values()) if (e.kind === "boss") { boss = e; e.model.fade(blocks(e.x, e.z, 4) ? 0.25 : 1, dt); }
+      // Sanftes Nachführen nur mit Ziel und nur ohne eigene Kamerabewegung
+      if (input.cam) look.freeAt = T + 1.6;
+      if (boss && snap && snap.sub !== "approach" && T > (look.freeAt ?? 0) && Math.hypot(boss.x - me.x, boss.z - me.z) > 5) look.yaw = turn(look.yaw, yawOf(boss.x - me.x, boss.z - me.z), dt * 0.9);
+    }
     lx = me.x; ly = 3.6; lz = me.z; px = lx + sx * d; py = ly + Math.sin(look.pitch) * d; pz = lz + sz * d;
     if (!run) ly += 4.2;
   }

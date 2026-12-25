@@ -91,7 +91,6 @@ function Anim.pose(spec, s, out)
 		local stride = t * 10
 		local a = sin(stride) * 42 * move
 		local swing = if act == "swing" then p else 1
-		local roll = if act == "dodge" then p else 0
 		set(out, "body", -move * 7 - (if act == "dodge" then sin(p * math.pi) * 38 else 0), if swing < 1 then cos(swing * math.pi) * 34 else 0, 0, 0, math.abs(cos(stride)) * 0.14 * move + sin(t * 2) * 0.03 - (if act == "dodge" then sin(p * math.pi) * 0.7 else 0), 0)
 		set(out, "head", move * 5, 0, 0)
 		set(out, "armL", -a, 0, -7)

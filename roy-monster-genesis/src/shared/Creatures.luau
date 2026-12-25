@@ -180,7 +180,6 @@ local function wings(b, style, y, z)
 		elseif style == "frost" then
 			b:add(j, "Cyl", 0.2, 1.4, 0.2, s * 0.57, 0.36, 0, "7FA8CC", "SmoothPlastic", 0, 0, -s * 57)
 			for i, f in ipairs({ { 86, 2.3 }, { 64, 2.25 }, { 42, 2.05 }, { 20, 1.75 }, { -3, 1.4 }, { -28, 1.05 } }) do
-				local a = math.rad(f[1])
 				b:shard(k, 0.3 - i * 0.012, f[2], 0, 0, i * 0.05, if i % 2 == 0 then "BDF1FF" else "6FD9FF", if i % 2 == 0 then "Glass" else "Neon", 0, 0, s * (f[1] - 90), { t = if i % 2 == 0 then 0.25 else 0 })
 			end
 			b:shard(j, 0.26, 0.9, s * 0.6, 0.4, 0.05, "BDF1FF", "Glass", 0, 0, -s * 150, { t = 0.25 })

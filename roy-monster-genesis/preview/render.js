@@ -72,11 +72,18 @@ function meshes(parts, mats) {
     return m;
   });
 }
+// Blendet verdeckende Dinge weich aus
+function fader(mats) {
+  let now = 1;
+  return (want, dt) => { if (now === want) return; now += Math.sign(want - now) * Math.min(Math.abs(want - now), dt * 4); for (const m of Object.values(mats)) { m.userData.o ??= m.opacity; m.userData.t ??= m.transparent; m.opacity = m.userData.o * now; if (m.transparent !== (m.userData.t || now < 1)) { m.transparent = m.userData.t || now < 1; m.needsUpdate = true; } } };
+}
 // Unbewegliche Szene: wenige Zeichenaufrufe
 export function buildStatic(spec) {
   salt = 99;
-  const g = new THREE.Group();
-  for (const m of meshes(spec.parts, shared)) g.add(m);
+  const g = new THREE.Group(), pillars = [];
+  for (const m of meshes(spec.parts.filter((p) => !p.pillar), shared)) g.add(m);
+  for (const p of spec.parts) if (p.pillar) (pillars[p.pillar - 1] ||= []).push(p);
+  g.userData.pillars = pillars.map((parts) => { const mats = Object.fromEntries(Object.keys(make).map((k) => [k, make[k]()])); for (const m of meshes(parts, mats)) g.add(m); return fader(mats); });
   for (const p of spec.parts) if (p.light) { const h = halo("#" + p.c, p.light * 7 + Math.max(p.sx, p.sy) * 0.8, 0.5); h.position.set(p.x, p.y, p.z + (p.light > 1 ? p.sz : 0)); g.add(h); }
   g.userData.gates = [1, 2].map((i) => g.children.find((c) => c.userData.bucket === "gate" + i));
   return g;
@@ -106,7 +113,7 @@ export function buildModel(spec, o = {}) {
     }
   }
   return {
-    root, spec, mats, halos, out: {},
+    root, spec, mats, halos, fade: fader(mats),
     apply(out) {
       for (const [name, v] of Object.entries(out)) {
         const j = joints[name];

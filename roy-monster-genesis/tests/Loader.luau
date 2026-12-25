@@ -15,11 +15,15 @@ end)
 
 Loader.globals = {}
 local cache = {}
+function Loader.reset()
+	cache = {}
+end
 function Loader.require(inst)
-	if cache[inst] == nil then
-		cache[inst] = { Loader.run(inst) }
+	local key = inst:GetFullName()
+	if cache[key] == nil then
+		cache[key] = { Loader.run(inst) }
 	end
-	return cache[inst][1]
+	return cache[key][1]
 end
 function Loader.run(inst)
 	local env = {

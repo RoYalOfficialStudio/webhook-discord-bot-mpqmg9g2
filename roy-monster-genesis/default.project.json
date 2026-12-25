@@ -9,7 +9,7 @@
       "Server": { "$path": "src/server" }
     },
     "StarterPlayer": {
-      "$properties": { "CameraMaxZoomDistance": 34, "CameraMinZoomDistance": 8, "CharacterWalkSpeed": 16 },
+      "$properties": { "CameraMaxZoomDistance": 34, "CameraMinZoomDistance": 8, "CharacterWalkSpeed": 16, "DevCameraOcclusionMode": "Invisicam" },
       "StarterPlayerScripts": {
         "Client": { "$path": "src/client" }
       }
