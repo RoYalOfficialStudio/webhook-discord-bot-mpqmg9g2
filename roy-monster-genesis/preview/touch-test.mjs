@@ -1,0 +1,26 @@
+import { chromium } from "playwright";
+const [w, h] = process.argv[2].split("x").map(Number), T = Date.now();
+const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), p = await ctx.newPage();
+let err = 0; p.on("pageerror", (e) => { err++; console.log("ERR", e.message); });
+await p.goto(new URL('../dist/RoY_MG_Handyvorschau.html', import.meta.url).href); await p.waitForTimeout(1200);
+await p.evaluate(() => { window.__manual = true; });
+const adv = (n) => p.evaluate((n) => { for (let i = 0; i < n; i++) __roy.advance(0.033); }, n);
+await adv(20); await p.locator("#enter").tap(); await adv(30);
+const c = await ctx.newCDPSession(p), ev = (type, pts) => c.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([id, x, y]) => ({ id, x, y })) });
+const me = () => p.evaluate(() => ({ x: __roy.me.x, z: __roy.me.z })), mid = async (s) => { const r = await p.locator(s).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2, r.width, r.height]; };
+const sx = w * 0.2, sy = h * 0.65, a = await me();
+await ev("touchStart", [[1, sx, sy]]); await ev("touchMove", [[1, sx, sy - 60]]); await adv(20); const m1 = await me();
+const [ax, ay, aw, ah] = await mid("#atk"), [dx, dy, dw, dh] = await mid("#dodge");
+const sent = await p.evaluate(() => { const r = __roy; const sim = r.service.h.get("players").a[0].h.get("sim"); return sim.h.get("player").h.get("attackAt") ?? null; });
+await ev("touchStart", [[1, sx, sy - 60], [2, ax, ay]]); await adv(4);
+const swing = await p.evaluate(() => Object.fromEntries([...__roy.service.h.get("players").a[0].h.get("sim").h.get("player").h].filter(([, v]) => typeof v !== "object")));
+await ev("touchEnd", [[1, sx, sy - 60]]); const d0 = await me();
+await ev("touchStart", [[1, sx, sy - 60], [3, dx, dy]]); await adv(8); const d1 = await me();
+await ev("touchEnd", [[1, sx, sy - 60]]); await ev("touchEnd", []); await adv(6); const s0 = await me(); await adv(12); const s1 = await me();
+// Kamera drehen
+await ev("touchStart", [[4, w * 0.6, h * 0.35]]); await ev("touchMove", [[4, w * 0.6 + 90, h * 0.35]]); await ev("touchEnd", []);
+const over = await p.evaluate(() => [...document.querySelectorAll("button,.chip,h2,p")].filter((e) => e.offsetParent && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden").filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1); }).map((e) => e.id || e.textContent.slice(0, 20)));
+const dist = (a, b) => +Math.hypot(a.x - b.x, a.z - b.z).toFixed(2);
+console.log(JSON.stringify({ size: w + "x" + h, stick: dist(a, m1), dodge8: dist(d0, d1), stopDrift: dist(s0, s1), atk: [aw, ah], dod: [dw, dh], swing, over, err }));
+await b.close();
